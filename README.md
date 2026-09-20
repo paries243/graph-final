@@ -49,10 +49,18 @@ graph-final/
 │       ├── q_matrix.npy          # Q-Matrix tensor [3162, 102]
 │       └── concept_adj_folds_*.npy # Đồ thị khái niệm sinh riêng theo fold train
 │
-└── datasets/
-    ├── __init__.py
-    ├── dataset.py                # Wrapper pykt.datasets.KTDataset & tiền xử lý pyKT
-    └── datamodule.py             # KTDataModule nạp DataLoader qua pyKT init_dataset4train
+├── datasets/
+│   ├── __init__.py
+│   ├── dataset.py                # Wrapper pykt.datasets.KTDataset & tiền xử lý pyKT
+│   └── datamodule.py             # KTDataModule nạp DataLoader qua pyKT init_dataset4train
+│
+├── models/
+│   ├── __init__.py
+│   ├── simplekt.py               # Kiến trúc SimpleKT (ICLR 2023)
+│   └── dkt.py                    # Kiến trúc Deep Knowledge Tracing - DKT (NeurIPS 2015)
+│
+├── train.py                      # Script CLI huấn luyện mô hình (SimpleKT / DKT)
+└── evaluate.py                   # Script CLI đánh giá mô hình trên tập Test
 ```
 
 ---
@@ -76,13 +84,6 @@ Lệnh đọc file CSV tổng gốc (vd: `data/assist2017/assistment2017.csv`) v
 python preprocess.py --dataset_name assist2017 --seq_len 500 --kfold 5
 ```
 
-Lệnh này sẽ sinh ra:
-* `train_valid.csv`, `train_valid_sequences.csv` (chia 5-Fold theo người học).
-* `test.csv`, `test_sequences.csv`, `test_window_sequences.csv` (tập kiểm thử độc lập fold -1).
-* `keyid2idx.json` và `data_config.json` (metadata cấu hình).
-* `assist2017_q_matrix.csv` và `q_matrix.npy` (ma trận câu hỏi – khái niệm).
-* `concept_adj_folds_*.npy` (ma trận đồ thị khái niệm học riêng từ các fold train).
-
 ### 3.3. Nạp dữ liệu trong code với `KTDataModule`
 ```python
 from datasets.datamodule import KTDataModule
@@ -99,3 +100,29 @@ test_loader  = dm.test_dataloader()
 q_matrix      = dm.get_q_matrix()       # numpy array [3162, 102]
 concept_graph = dm.get_concept_graph()  # numpy array [102, 102]
 ```
+
+---
+
+## 4. Huấn luyện & Đánh giá Baseline (SimpleKT & DKT)
+
+Hệ thống hỗ trợ lựa chọn mô hình qua tham số `--model_name` (`simplekt` hoặc `dkt`), tự động phát hiện GPU/MPS hoặc CPU.
+
+### 4.1. Huấn luyện mô hình
+* **Mô hình SimpleKT:**
+```bash
+python train.py --model_name simplekt --dataset_name assist2017 --fold 0 --batch_size 64 --learning_rate 1e-4 --num_epochs 10 --d_model 256 --seq_len 500
+```
+
+* **Mô hình DKT:**
+```bash
+python train.py --model_name dkt --dataset_name assist2017 --fold 0 --batch_size 64 --learning_rate 1e-3 --num_epochs 10 --d_model 64
+```
+
+### 4.2. Đánh giá trên tập Test
+Đánh giá checkpoint mô hình trên tập Test độc lập:
+```bash
+python evaluate.py --checkpoint checkpoints/simplekt_assist2017_fold_0_best.pt
+# hoặc với DKT:
+python evaluate.py --checkpoint checkpoints/dkt_assist2017_fold_0_best.pt
+```
+Các chỉ số in ra gồm: **Test Loss (BCE)**, **Test AUC**, **Test Accuracy**.
