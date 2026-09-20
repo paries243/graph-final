@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.env
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# Dataset (Do NOT push dataset)
+data/
+
+# Model checkpoints & artifacts
+checkpoints/
+saved_models/
+model/
+runs/
+wandb/
+*.pt
+*.pth
+*.pkl
+
+# macOS
+.DS_Store

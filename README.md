@@ -1,0 +1,101 @@
+# Theo Dõi Tri Thức Người Học Bằng Học Máy Trên Đồ Thị
+## (Graph-Based Knowledge Tracing - Project 02)
+
+Dự án nghiên cứu và triển khai bài toán **Knowledge Tracing (KT)** ứng dụng **Học máy trên đồ thị (Graph Machine Learning)** trên bộ dữ liệu **ASSISTments 2017**, nhằm ước lượng trạng thái tri thức người học theo thời gian, dự đoán xác suất trả lời đúng câu hỏi tiếp theo và cung cấp khả năng diễn giải.
+
+---
+
+## 1. Tổng quan (Overview)
+
+* **Bài toán:** Knowledge Tracing (KT) ước lượng trạng thái tri thức của người học dựa trên chuỗi tương tác trong quá khứ để dự đoán xác suất trả lời đúng/sai ở bước tiếp theo:
+  $$\{(q_1, c_1, r_1), (q_2, c_2, r_2), \dots, (q_t, c_t, r_t)\} \to \hat{r}_{t+1}$$
+* **Nhánh bài toán:** **Nhánh A (Dự đoán Đúng/Sai)** — Dự đoán xác suất trả lời đúng ($r \in \{0, 1\}$) cho tương tác tiếp theo.
+* **Tập dữ liệu trọng tâm:** **ASSISTments 2017**
+  * Số lượt tương tác: 942,816.
+  * Số học sinh: 1,709.
+  * Số câu hỏi (problems): 3,162.
+  * Số khái niệm kiến thức (skills/concepts): 102.
+* **Mô hình hóa đồ thị (Graph Modeling):**
+  * **Đỉnh (Nodes):** Các khái niệm kiến thức ($c \in \mathcal{C}$) và câu hỏi ($q \in \mathcal{Q}$).
+  * **Cạnh (Edges):** Quan hệ chuyển tiếp giữa các concept được trích xuất từ dữ liệu huấn luyện; quan hệ câu hỏi – khái niệm biểu diễn qua **Q-Matrix** ($3162 \times 102$).
+  * **Cơ chế lan truyền:** Mạng nơ-ron đồ thị (GNN) lan truyền thông tin giữa các khái niệm liên quan để cập nhật trạng thái tri thức của người học qua từng tương tác.
+* **Bộ công cụ nền tảng:** PyTorch, **pyKT (pykt-toolkit)** chuẩn hóa quy trình tiền xử lý và nạp dữ liệu.
+* **Nguyên tắc chống rò rỉ dữ liệu (Anti-Data Leakage):**
+  * Mask nhân quả (Causal temporal masking) tại bước $t$: mô hình chỉ được tổng hợp thông tin quá khứ $j < t$.
+  * Ma trận kề đồ thị chuyển tiếp khái niệm được xây dựng **chỉ từ các fold huấn luyện**, không dùng validation fold hay test fold.
+  * Phân chia tập Train/Valid/Test theo danh sách người học (Student-Level Split).
+
+---
+
+## 2. Cấu trúc thư mục (Repository Structure)
+
+```
+graph-final/
+├── README.md                      # Tài liệu tổng quan, cấu trúc & hướng dẫn setup
+├── requirements.txt               # Danh sách thư viện Python cần thiết
+├── preprocess.py                  # CLI tiền xử lý sinh danh sách file theo chuẩn pyKT
+│
+├── data/                          # Thư mục dữ liệu (được .gitignore bảo vệ, không đẩy lên Git)
+│   └── assist2017/
+│       ├── assistment2017.csv     # File CSV tổng gốc
+│       ├── train_valid.csv        # Dữ liệu tương tác train/valid (gắn fold)
+│       ├── train_valid_sequences.csv # Chuỗi huấn luyện / validation (5-fold)
+│       ├── test.csv              # Dữ liệu tương tác kiểm thử
+│       ├── test_sequences.csv    # Chuỗi kiểm thử độc lập (fold -1)
+│       ├── test_window_sequences.csv # Chuỗi cửa sổ kiểm thử
+│       ├── keyid2idx.json        # Ánh xạ index học sinh, câu hỏi, kỹ năng chuẩn pyKT
+│       ├── data_config.json      # Metadata cấu hình tập dữ liệu chuẩn pyKT
+│       ├── assist2017_q_matrix.csv # Q-Matrix dạng crosstab
+│       ├── q_matrix.npy          # Q-Matrix tensor [3162, 102]
+│       └── concept_adj_folds_*.npy # Đồ thị khái niệm sinh riêng theo fold train
+│
+└── datasets/
+    ├── __init__.py
+    ├── dataset.py                # Wrapper pykt.datasets.KTDataset & tiền xử lý pyKT
+    └── datamodule.py             # KTDataModule nạp DataLoader qua pyKT init_dataset4train
+```
+
+---
+
+## 3. Hướng dẫn cài đặt & Tiền xử lý dữ liệu (Setup & Preprocessing)
+
+### 3.1. Cài đặt môi trường
+Khuyến nghị sử dụng môi trường Conda với Python 3.10:
+```bash
+# 1. Tạo và kích hoạt conda environment
+conda create -y -n graph-final python=3.10 pip
+conda activate graph-final
+
+# 2. Cài đặt các thư viện phụ thuộc
+pip install -r requirements.txt
+```
+
+### 3.2. Chạy lệnh tiền xử lý dữ liệu (chuẩn pyKT)
+Lệnh đọc file CSV tổng gốc (vd: `data/assist2017/assistment2017.csv`) và tự động sinh toàn bộ danh sách file CSV/metadata theo chuẩn cấu trúc của **pyKT**:
+```bash
+python preprocess.py --dataset_name assist2017 --seq_len 500 --kfold 5
+```
+
+Lệnh này sẽ sinh ra:
+* `train_valid.csv`, `train_valid_sequences.csv` (chia 5-Fold theo người học).
+* `test.csv`, `test_sequences.csv`, `test_window_sequences.csv` (tập kiểm thử độc lập fold -1).
+* `keyid2idx.json` và `data_config.json` (metadata cấu hình).
+* `assist2017_q_matrix.csv` và `q_matrix.npy` (ma trận câu hỏi – khái niệm).
+* `concept_adj_folds_*.npy` (ma trận đồ thị khái niệm học riêng từ các fold train).
+
+### 3.3. Nạp dữ liệu trong code với `KTDataModule`
+```python
+from datasets.datamodule import KTDataModule
+
+# Khởi tạo DataModule cho ASSISTments 2017 (Fold 0)
+dm = KTDataModule(dataset_name="assist2017", fold=0, batch_size=64)
+
+# Lấy PyTorch DataLoaders (chuẩn hóa qua pyKT)
+train_loader = dm.train_dataloader()
+val_loader   = dm.val_dataloader()
+test_loader  = dm.test_dataloader()
+
+# Lấy ma trận Q-Matrix và Đồ thị quan hệ khái niệm (chống rò rỉ dữ liệu)
+q_matrix      = dm.get_q_matrix()       # numpy array [3162, 102]
+concept_graph = dm.get_concept_graph()  # numpy array [102, 102]
+```
