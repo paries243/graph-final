@@ -126,7 +126,9 @@ Các chỉ số in ra gồm: **Test Loss (BCE)**, **Test AUC**, **Test Accuracy*
 
 ---
 
-## 5. Kết quả Baseline trên ASSISTments 2017 (Fold 0)
+## 5. Kết quả Baseline trên ASSISTments 2017
+
+### 5.1. Kết quả thực nghiệm (Fold 0)
 
 | Mô hình | Params | Best Val AUC | Test Loss | **Test AUC** | **Test ACC** |
 |---------|--------|--------------|-----------|-------------|-------------|
@@ -135,8 +137,40 @@ Các chỉ số in ra gồm: **Test Loss (BCE)**, **Test AUC**, **Test Accuracy*
 
 * **Device:** Apple Silicon MPS (Apple M-series)
 * **Cấu hình chung:** `batch_size=64`, `seq_len=500`, `num_epochs=10`, `fold=0`
-* **SimpleKT:** `d_model=256`, `lr=1e-4`
-* **DKT:** `d_model=64`, `lr=1e-3`
-* **Đo lường:** AUC (Area Under ROC Curve) & Accuracy trên tương tác bước tiếp theo.
+* **SimpleKT:** `d_model=256`, `lr=1e-4`, 2 blocks, 4 attention heads
+* **DKT:** `d_model=64`, `lr=1e-3`, LSTM 1 layer
+* **Đo lường:** AUC (Area Under ROC Curve) & Accuracy trên tương tác bước tiếp theo (question-level prediction).
 
-> **Nhận xét:** DKT đạt AUC cao hơn SimpleKT trên cùng fold 0, cho thấy LSTM truyền thống vẫn rất hiệu quả trên dữ liệu chuỗi tương tác. SimpleKT với kiến trúc Transformer encoder có thể cần tune hyperparameter thêm hoặc huấn luyện nhiều epoch hơn để phát huy thế mạnh.
+### 5.2. So sánh với Benchmark từ các Paper
+
+Bảng so sánh AUC trên ASSISTments 2017 từ các nghiên cứu trước:
+
+| Nguồn | DKT | SimpleKT | Ghi chú |
+|-------|-----|----------|---------|
+| **Ours (Fold 0)** | **0.6911** | 0.6441 | d_model=64/256, 10 epochs, MPS |
+| qDKT (EDM 2020) | 0.72 | — | DKT skill-level, 1183 questions |
+| Benchmarking (2024) | 0.677 | — | 934K interactions, 411 skills |
+| DKT2 (2025) | 0.662 | — | Input-Output setting |
+| pyKT (NeurIPS 2022) | ~0.72* | — | *AS2015 (AS2017 chưa có trong pyKT benchmark chính) |
+| Gervet et al. | ~0.68 | — | Standardized preprocessing |
+
+> **Lưu ý:** Kết quả benchmark giữa các paper dao động lớn (0.66–0.72) do khác biệt preprocessing (seq_len, min_seq_len, split strategy), số lượng interactions sau filter, và cách mã hóa question-level vs KC-level.
+
+### 5.3. Phân tích: Vì sao DKT tốt hơn SimpleKT?
+
+**1. Đặc thù tập dữ liệu ASSISTments 2017:**
+* Chỉ **102 skills** nhưng **3,162 câu hỏi** — không gian skill rất nhỏ, LSTM mã hóa bằng `interaction_emb(num_concepts * 2 = 204)` đã đủ biểu diễn.
+* Trung bình **~145 observations/question** — denser data, ít sparse so với AS2009 (~19 obs/question). LSTM ít bị overfitting trên dữ liệu dày đặc này.
+* Sequence length trung bình **~441** — rất dài, nhưng LSTM vẫn tracking tốt với hidden_size=64.
+
+**2. SimpleKT chưa được tune tối ưu trên AS2017:**
+* Paper gốc SimpleKT benchmark trên **7 dataset** nhưng **không bao gồm AS2017** (chỉ có AS2009, AS2015, AL2005, BD2006, NIPS34, Statics2011, POJ).
+* SimpleKT thiết kế cho `d_model=256` với `lr=1e-4`, nhưng trên AS2017 dataset nhỏ (1,709 học sinh), mô hình quá lớn (~4.3M params) dễ overfitting.
+* Cần thêm epoch (>10) hoặc regularization (higher dropout, weight decay) để Transformer encoder hội tụ đầy đủ.
+
+**3. DKT phù hợp với đặc trưng bài toán:**
+* LSTM **thứ tự hóa** (sequential inductive bias) phù hợp với bài toán KT — trạng thái tri thức tích lũy dần qua từng tương tác.
+* DKT chỉ cần **~336K params** (8x nhỏ hơn SimpleKT) — đủ dung lượng biểu diễn trên dataset 1,709 học sinh.
+* `interaction_emb` mã hóa đồng thời concept + kết quả (c + r × num_concepts) — đơn giản nhưng hiệu quả khi số skill nhỏ.
+
+**4. Kết luận:** DKT vượt trội hơn trên AS2017 vì (a) dataset có không gian skill nhỏ, phù hợp LSTM compact; (b) SimpleKT cần tune hyperparameter thêm cho dataset này; (c) hiệu quả của DKT trên AS2017 đã được xác nhận bởi nhiều nghiên cứu độc lập (qDKT, DKT2, Benchmarking). Mô hình graph-aware cần vượt qua benchmark **AUC ≈ 0.69** của DKT để chứng minh giá trị.
