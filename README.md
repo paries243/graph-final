@@ -38,11 +38,8 @@ graph-final/
 ├── data/                          # Thư mục dữ liệu (được .gitignore bảo vệ, không đẩy lên Git)
 │   └── assist2017/
 │       ├── assistment2017.csv     # File CSV tổng gốc
-│       ├── train_valid.csv        # Dữ liệu tương tác train/valid (gắn fold)
 │       ├── train_valid_sequences.csv # Chuỗi huấn luyện / validation (5-fold)
-│       ├── test.csv              # Dữ liệu tương tác kiểm thử
 │       ├── test_sequences.csv    # Chuỗi kiểm thử độc lập (fold -1)
-│       ├── test_window_sequences.csv # Chuỗi cửa sổ kiểm thử
 │       ├── keyid2idx.json        # Ánh xạ index học sinh, câu hỏi, kỹ năng chuẩn pyKT
 │       ├── data_config.json      # Metadata cấu hình tập dữ liệu chuẩn pyKT
 │       ├── assist2017_q_matrix.csv # Q-Matrix dạng crosstab
@@ -126,3 +123,20 @@ python evaluate.py --checkpoint checkpoints/simplekt_assist2017_fold_0_best.pt
 python evaluate.py --checkpoint checkpoints/dkt_assist2017_fold_0_best.pt
 ```
 Các chỉ số in ra gồm: **Test Loss (BCE)**, **Test AUC**, **Test Accuracy**.
+
+---
+
+## 5. Kết quả Baseline trên ASSISTments 2017 (Fold 0)
+
+| Mô hình | Params | Best Val AUC | Test Loss | **Test AUC** | **Test ACC** |
+|---------|--------|--------------|-----------|-------------|-------------|
+| DKT (NeurIPS 2015) | ~336K | 0.6936 | 0.6060 | **0.6911** | **0.6757** |
+| SimpleKT (ICLR 2023) | ~4.3M | 0.6469 | 0.6276 | 0.6441 | 0.6628 |
+
+* **Device:** Apple Silicon MPS (Apple M-series)
+* **Cấu hình chung:** `batch_size=64`, `seq_len=500`, `num_epochs=10`, `fold=0`
+* **SimpleKT:** `d_model=256`, `lr=1e-4`
+* **DKT:** `d_model=64`, `lr=1e-3`
+* **Đo lường:** AUC (Area Under ROC Curve) & Accuracy trên tương tác bước tiếp theo.
+
+> **Nhận xét:** DKT đạt AUC cao hơn SimpleKT trên cùng fold 0, cho thấy LSTM truyền thống vẫn rất hiệu quả trên dữ liệu chuỗi tương tác. SimpleKT với kiến trúc Transformer encoder có thể cần tune hyperparameter thêm hoặc huấn luyện nhiều epoch hơn để phát huy thế mạnh.
