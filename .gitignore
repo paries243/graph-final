@@ -8,6 +8,8 @@ env/
 venv/
 .venv/
 .env
+.env.*
+.netrc
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -25,6 +27,10 @@ wandb/
 *.pt
 *.pth
 *.pkl
+outputs/
+__marimo__/
+*.tar.gz
+*.rar
 
 # macOS
 .DS_Store

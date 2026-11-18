@@ -1,0 +1,8 @@
+gdown
+matplotlib
+numpy>=2.0,<2.5
+pandas
+rarfile
+scikit-learn
+torch>=2.11,<2.12
+wandb==0.30.0

@@ -1,7 +1,98 @@
-# Theo Dõi Tri Thức Người Học Bằng Học Máy Trên Đồ Thị
-## (Graph-Based Knowledge Tracing - Project 02)
+# Graph Final — Knowledge Tracing, cấp độ 1
 
-Dự án nghiên cứu và triển khai bài toán **Knowledge Tracing (KT)** ứng dụng **Học máy trên đồ thị (Graph Machine Learning)** trên bộ dữ liệu **ASSISTments 2017**, nhằm ước lượng trạng thái tri thức người học theo thời gian, dự đoán xác suất trả lời đúng câu hỏi tiếp theo và cung cấp khả năng diễn giải.
+Hai notebook hiện tại dùng **DKT (GRU)** làm baseline và **GKT** làm mô hình đồ thị trên **ASSISTments 2009** và **Junyi Academy 2015**. GKT giữ cơ chế message passing, erase/add và trạng thái GRU theo khái niệm; so sánh đồ thị chuyển tiếp với đồ thị đơn vị.
+
+## Notebook và môi trường
+
+| Notebook | Nội dung |
+|---|---|
+| [DKT.ipynb](notebooks/DKT.ipynb) | Baseline, ba seed, đánh giá và phân tích dự đoán |
+| [GKT.ipynb](notebooks/GKT.ipynb) | GKT transition/identity, ba seed mỗi cấu hình, kiểm tra rò rỉ và giải thích |
+
+Notebook dùng các cell Python và Markdown thông thường; không cần chạy file `.py` hay CLI cũ ở thư mục gốc. Các file trên GitHub không chứa output thực thi, dataset, checkpoint hoặc API key.
+Trước các lần commit sau, dùng **Clear All Outputs** để không đưa log, dữ liệu hay thông tin phiên chạy vào Git.
+
+**Môi trường mục tiêu: Molab, Python ≥3.12 và GPU CUDA.** Đường dẫn lưu dữ liệu vẫn là `/marimo`; đây chưa phải bản chạy được ở mọi máy Jupyter mà không chỉnh đường dẫn.
+
+1. Tải notebook `.ipynb` và import vào Molab.
+2. Bật GPU cho session. Không dùng CPU/MPS để huấn luyện hai notebook này.
+3. Nếu môi trường thiếu thư viện, cài từ [notebooks/requirements.txt](notebooks/requirements.txt):
+   ```bash
+   pip install -r notebooks/requirements.txt
+   ```
+4. Trong cell điều khiển, đặt `dkt_dataset` hoặc `gkt_dataset` thành `assist2009` hoặc `junyi2015`.
+5. Các cờ thực thi mặc định đều là `False`. Với một thực nghiệm đầy đủ, bật các cờ cùng tiền tố model: `_run_data_pipeline`, `_run_training`, `_run_evaluation`, `_run_analysis`, `_run_report`; `_run_smoke_test` là kiểm tra một batch GPU tùy chọn. Sau đó chạy các cell theo thứ tự.
+6. Khi chỉ tải/xem kết quả đã lưu, giữ các cờ trên ở `False` và chạy riêng section W&B. Không bật huấn luyện chỉ để đọc lại metrics.
+
+Các session đã dùng để chạy thực nghiệm:
+- [DKT trên Molab](https://molab.marimo.io/notebooks/nb_R3Nw9UQyiZg7sKDb5cdK9z)
+- [GKT trên Molab](https://molab.marimo.io/notebooks/nb_JAkRKcNKei4stmNp3ugYkq)
+
+## Thiết lập thực nghiệm
+
+- Lọc người học có ít nhất 3 tương tác; lấy mẫu 30% người học hợp lệ.
+- Chia **theo người học** với tỷ lệ train/validation/test **70/15/15**, seed chia dữ liệu **42**.
+- Hai mô hình dùng cùng split, ánh xạ khái niệm và thứ tự tương tác; không dùng nhãn hiện tại/tương lai làm đầu vào.
+- Đồ thị chuyển tiếp chỉ được tạo từ tập train.
+- Seed huấn luyện: **42, 123, 2026**; độ dài chuỗi **100**; tối đa **25 epoch**, early stopping patience **4**.
+- Chọn checkpoint bằng validation; báo cáo AUC, accuracy, BCE và Brier trên test.
+- Ablation GKT: **transition** so với **identity**, cùng ba seed.
+- Phân tích 5 dự đoán đúng và 5 dự đoán sai cho mỗi dataset, kèm lịch sử và khái niệm liên quan.
+
+Các phân tích trạng thái tri thức là mô tả từ mô hình, không phải ground truth hay bằng chứng nhân quả.
+
+## Kết quả đã chạy
+
+AUC test, trung bình ± độ lệch chuẩn mẫu trên ba seed:
+
+| Dataset | DKT | GKT transition | GKT identity |
+|---|---:|---:|---:|
+| ASSISTments 2009 | 0.76217 ± 0.00153 | 0.76011 ± 0.00313 | 0.74168 ± 0.00126 |
+| Junyi Academy 2015 | 0.74790 ± 0.00026 | 0.75290 ± 0.00014 | 0.74544 ± 0.00012 |
+
+GKT transition tốt hơn identity trên cả hai dataset; GKT tốt hơn DKT trên Junyi nhưng **không vượt DKT trên ASSIST2009**. Không so sánh trực tiếp các số này với kết quả ASSIST2017 ở phần lịch sử bên dưới.
+
+## Lưu và tải kết quả từ W&B
+
+Project: [kt-level1](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level1).
+
+- Entity: `25c1101716-i-h-c-qu-c-gia-tp-hcm`.
+- Thêm `WANDB_API_KEY` vào **Secrets** của session; không chèn key vào cell, commit, output hay báo cáo.
+- Đặt `kt_wandb_dataset`, `kt_wandb_action` (`"Save"` hoặc `"Load"`), `kt_wandb_version`, rồi đặt `kt_wandb_submit = True` và chạy cell thao tác. Nếu môi trường chưa có key, cell chỉ hỏi bằng `getpass` khi thực thi. Đặt lại `kt_wandb_submit = False` sau khi xong để tránh lặp thao tác khi chạy lại notebook.
+- Phiên bản đã upload: **v0**, alias **latest**, loại artifact **kt-model-bundle**.
+
+| Model | ASSIST2009 | Junyi2015 |
+|---|---|---|
+| DKT | `kt-dkt-assist2009-level1:v0` | `kt-dkt-junyi2015-level1:v0` |
+| GKT | `kt-gkt-assist2009-level1:v0` | `kt-gkt-junyi2015-level1:v0` |
+
+Artifact chứa checkpoint tốt nhất, cấu hình, CSV metrics/lịch sử/dự đoán, biểu đồ, giải thích, metadata nhỏ và source/environment. Không chứa dữ liệu thô, `events_with_split.csv`, `junyi_stream`, secret hoặc checkpoint resume `_last.pt`.
+
+Load kiểm tra model/dataset, manifest và checksum. File đã tồn tại nhưng khác nội dung sẽ làm thao tác dừng, không bị ghi đè. Source tải về nằm riêng dưới `/marimo/kt_wandb_restore/`, không thay notebook đang chạy. Load không tự train hoặc tự đánh giá lại; muốn đánh giá từ đầu vẫn cần chạy tiền xử lý.
+
+Vị trí kết quả trong session:
+
+```text
+/marimo/kt_dkt/<dataset>/outputs/dkt_test_scores.csv
+/marimo/kt_gkt/<dataset>/outputs/metrics/gkt_test_scores.csv
+```
+
+Đã xác minh upload cả bốn artifact và tải lại/checksum hai artifact ASSIST2009 từ các session Molab. Chưa xác minh tải lại Junyi hoặc khởi chạy toàn bộ quy trình trong một session mới. Session Molab có thể bị thu hồi; W&B là bản lưu ngoài session.
+
+Hai session Molab có filesystem riêng. Để GKT so sánh và kiểm toán với DKT, cần đưa `dkt_test_scores.csv` và `dkt_dataset_manifest.json` của cùng dataset vào `/marimo/kt_dkt/<dataset>/outputs/` trong session GKT; chỉ Load artifact GKT không khôi phục các file DKT này.
+
+## Phạm vi nộp bài
+
+Repo cung cấp notebook và kết quả thực nghiệm cấp độ 1. Báo cáo 12–18 trang, slide, bảng đóng góp và video dự phòng vẫn là sản phẩm riêng; cần khai báo phần mã nguồn mở/AI đã sử dụng. Notebook hiện chưa có giao diện chọn người học tùy ý cho demo vấn đáp.
+
+## Tham khảo: pipeline ASSISTments 2017 cũ
+
+Các script CLI, mô hình SimpleKT và tài liệu dưới đây được giữ lại để tham khảo lịch sử; **không phải hướng dẫn chạy hai notebook hiện tại**.
+
+<details>
+<summary>Mở tài liệu và kết quả ASSISTments 2017</summary>
+
+Dự án ban đầu nghiên cứu Knowledge Tracing trên ASSISTments 2017 bằng pipeline pyKT.
 
 ---
 
@@ -174,3 +265,5 @@ Bảng so sánh AUC trên ASSISTments 2017 từ các nghiên cứu trước:
 * `interaction_emb` mã hóa đồng thời concept + kết quả (c + r × num_concepts) — đơn giản nhưng hiệu quả khi số skill nhỏ.
 
 **4. Kết luận:** DKT vượt trội hơn trên AS2017 vì (a) dataset có không gian skill nhỏ, phù hợp LSTM compact; (b) SimpleKT cần tune hyperparameter thêm cho dataset này; (c) hiệu quả của DKT trên AS2017 đã được xác nhận bởi nhiều nghiên cứu độc lập (qDKT, DKT2, Benchmarking). Mô hình graph-aware cần vượt qua benchmark **AUC ≈ 0.69** của DKT để chứng minh giá trị.
+
+</details>
