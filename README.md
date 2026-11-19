@@ -58,9 +58,9 @@ Các phân tích trạng thái tri thức là mô tả từ mô hình, không ph
 | Dataset | DKT | GKT transition | GKT identity |
 |---|---:|---:|---:|
 | ASSISTments 2009 | 0.75793 ± 0.00084 | **0.76808 ± 0.00094** | 0.74604 ± 0.00522 |
-| Junyi Academy 2015 | 0.74751 ± 0.00042 | đang huấn luyện | đang huấn luyện |
+| Junyi Academy 2015 | 0.74751 ± 0.00042 | **0.74929 ± 0.00090** | 0.74610 ± 0.00047 |
 
-Trên ASSIST2009, đồ thị chuyển tiếp hơn identity **+0.0220 ± 0.0049 AUC** và GKT transition vượt DKT. Kiểm toán cấp độ 1 của notebook GKT ASSIST2009: **29/29 PASS**. Với cấu hình GKT cũ (lr 0.001, batch 64, đồ thị lọc top-k) GKT chỉ đạt 0.724 và ablation không có khác biệt.
+Đồ thị chuyển tiếp hơn identity trên cả hai dataset: ASSIST2009 **+0.0220 ± 0.0049 AUC**, Junyi **+0.0032 ± 0.0012 AUC**. GKT transition vượt DKT trên cả hai dataset. Kiểm tra Level 1 của notebook GKT: **29/29 PASS** cho từng dataset. Với cấu hình GKT cũ (lr 0.001, batch 64, đồ thị lọc top-k), GKT trên ASSIST2009 chỉ đạt 0.724 và ablation không cho thấy khác biệt.
 
 ## Kết quả implementation cũ — chỉ để tham khảo lịch sử
 
@@ -75,7 +75,7 @@ GKT transition tốt hơn identity trên cả hai dataset; GKT tốt hơn DKT tr
 
 ## Lưu và tải kết quả từ W&B
 
-Project: [kt-level1](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level1).
+Project: [kt-level1](https://forge.coreweave.com/wandb/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level1).
 
 - Entity: `25c1101716-i-h-c-qu-c-gia-tp-hcm`.
 - Thêm `WANDB_API_KEY` vào **Secrets** của session; không chèn key vào cell, commit, output hay báo cáo.
@@ -92,7 +92,9 @@ Thực nghiệm pyKT dùng tên mới `kt-pykt-dkt-<dataset>-level1` và `kt-pyk
 | Model (pyKT) | ASSIST2009 | Junyi2015 |
 |---|---|---|
 | DKT | `kt-pykt-dkt-assist2009-level1:v0` | `kt-pykt-dkt-junyi2015-level1:v0` |
-| GKT | `kt-pykt-gkt-assist2009-level1:v2` (v0 là cấu hình cũ; v1 còn file giải thích cũ) | chưa có |
+| GKT | `kt-pykt-gkt-assist2009-level1:v2` (v0 là cấu hình cũ; v1 còn file giải thích cũ) | `kt-pykt-gkt-junyi2015-level1:v0` |
+
+Trong lúc huấn luyện, notebook GKT sao lưu từng lượt đã xong thành artifact `kt-pykt-gkt-<dataset>-gkt_<mode>_seed_<seed>-run` (loại `gkt-run-checkpoint`). Khi chạy lại, notebook khôi phục các lượt này và chỉ dùng lại lượt nào khớp cấu hình. Lý do: khi Molab thu hồi sandbox, dữ liệu dưới `/marimo` bị xóa.
 
 Artifact chứa checkpoint tốt nhất, cấu hình, CSV metrics/lịch sử/dự đoán, biểu đồ, giải thích, metadata nhỏ và source/environment. Không chứa dữ liệu thô, `events_with_split.csv`, `junyi_stream`, secret hoặc checkpoint resume `_last.pt`.
 
