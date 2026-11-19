@@ -1,6 +1,16 @@
 # Graph Final — Knowledge Tracing, cấp độ 1
 
-Hai notebook hiện tại dùng **DKT (GRU)** làm baseline và **GKT** làm mô hình đồ thị trên **ASSISTments 2009** và **Junyi Academy 2015**. GKT giữ cơ chế message passing, erase/add và trạng thái GRU theo khái niệm; so sánh đồ thị chuyển tiếp với đồ thị đơn vị.
+Hai notebook dùng trực tiếp **DKT (LSTM)** và **GKT** từ **pyKT** trên **ASSISTments 2009** và **Junyi Academy 2015**. Không định nghĩa lại kiến trúc model trong notebook. GKT so sánh đồ thị chuyển tiếp chỉ tính từ train với đồ thị đơn vị.
+
+## Nguồn mã và phạm vi điều chỉnh
+
+- Thư viện: [pykt-team/pykt-toolkit](https://github.com/pykt-team/pykt-toolkit), giấy phép [MIT](https://github.com/pykt-team/pykt-toolkit/blob/ccbaf37b07e3e7ff7b2415475b2faacb967d54ea/LICENSE), ghim commit **`ccbaf37b07e3e7ff7b2415475b2faacb967d54ea`**. Không dùng nhánh `main` trôi nổi.
+- DKT: dùng [`pykt.models.dkt.DKT`](https://github.com/pykt-team/pykt-toolkit/blob/ccbaf37b07e3e7ff7b2415475b2faacb967d54ea/pykt/models/dkt.py), dựa trên [Piech et al., 2015](https://arxiv.org/abs/1506.05908).
+- GKT: dùng [`pykt.models.gkt.GKT`](https://github.com/pykt-team/pykt-toolkit/blob/ccbaf37b07e3e7ff7b2415475b2faacb967d54ea/pykt/models/gkt.py), dựa trên [Nakagawa et al., 2019](https://doi.org/10.1145/3350546.3352513). File upstream ghi tham chiếu [jhljx/GKT](https://github.com/jhljx/GKT); không khẳng định đây là code chính thức của tác giả paper.
+- Tái sử dụng `KTDataset`, `train_model` và `evaluate` của pyKT. Phần riêng của bài là nối dữ liệu/split với định dạng pyKT, đồ thị train-only, cấu hình thí nghiệm, các chỉ số bổ sung, phân tích bằng chứng và lưu/tải W&B.
+- Trích dẫn thư viện: [Liu et al., pyKT, NeurIPS 2022 Datasets and Benchmarks](https://arxiv.org/abs/2206.11460). Báo cáo cần ghi rõ nguồn mã và hỗ trợ AI; đây không phải kiến trúc mới do nhóm đề xuất.
+
+**Kết quả cũ bên dưới không phải kết quả pyKT.** Model DKT đã đổi từ implementation GRU riêng sang LSTM upstream; GKT cũng đổi implementation. Không nạp checkpoint cũ hoặc dùng lại metrics cũ làm kết quả của hai notebook mới.
 
 ## Notebook và môi trường
 
@@ -34,16 +44,27 @@ Các session đã dùng để chạy thực nghiệm:
 - Chia **theo người học** với tỷ lệ train/validation/test **70/15/15**, seed chia dữ liệu **42**.
 - Hai mô hình dùng cùng split, ánh xạ khái niệm và thứ tự tương tác; không dùng nhãn hiện tại/tương lai làm đầu vào.
 - Đồ thị chuyển tiếp chỉ được tạo từ tập train.
-- Seed huấn luyện: **42, 123, 2026**; độ dài chuỗi **100**; tối đa **25 epoch**, early stopping patience **4**.
-- Chọn checkpoint bằng validation; báo cáo AUC, accuracy, BCE và Brier trên test.
-- Ablation GKT: **transition** so với **identity**, cùng ba seed.
+- Seed huấn luyện: **42, 123, 2026**; độ dài chuỗi **100**; tối đa **25 epoch**.
+- Dùng lựa chọn checkpoint theo validation AUC và early stopping của `pyKT.train_model`: cải thiện AUC lớn hơn `0.001`, patience **10**. Không sửa vòng lặp upstream để giữ patience 4 của bản cũ. Báo cáo AUC, accuracy, BCE và Brier trên test.
+- GKT dùng cấu hình chạy chính thức của pyKT (`examples/wandb_gkt_train.py`, `examples/wandb_train.py`): learning rate **0.01**, dropout **0.5**, hidden = emb = **64**, batch **16**. Riêng Junyi dùng batch **128** thay cho 16 vì giới hạn thời gian GPU (batch 16 ước tính ~45–50 giờ cho 6 lượt).
+- Đồ thị chuyển tiếp dựng như `build_transition_graph` của pyKT (đếm mọi cặp chuyển tiếp liên tiếp, xóa đường chéo, chuẩn hóa theo hàng), nhưng **chỉ từ tập train**; pyKT gốc ghép cả tập test khi dựng đồ thị.
+- Ablation GKT: **transition** so với **identity**, cùng ba seed. Trong GKT của pyKT, identity nghĩa là không lan truyền thông điệp tới khái niệm lân cận (nút đang trả lời luôn cập nhật bằng `f_self`).
 - Phân tích 5 dự đoán đúng và 5 dự đoán sai cho mỗi dataset, kèm lịch sử và khái niệm liên quan.
 
 Các phân tích trạng thái tri thức là mô tả từ mô hình, không phải ground truth hay bằng chứng nhân quả.
 
-## Kết quả đã chạy
+## Kết quả pyKT (test, trung bình ± độ lệch chuẩn trên 3 seed)
 
-AUC test, trung bình ± độ lệch chuẩn mẫu trên ba seed:
+| Dataset | DKT | GKT transition | GKT identity |
+|---|---:|---:|---:|
+| ASSISTments 2009 | 0.75793 ± 0.00084 | **0.76808 ± 0.00094** | 0.74604 ± 0.00522 |
+| Junyi Academy 2015 | 0.74751 ± 0.00042 | đang huấn luyện | đang huấn luyện |
+
+Trên ASSIST2009, đồ thị chuyển tiếp hơn identity **+0.0220 ± 0.0049 AUC** và GKT transition vượt DKT. Kiểm toán cấp độ 1 của notebook GKT ASSIST2009: **29/29 PASS**. Với cấu hình GKT cũ (lr 0.001, batch 64, đồ thị lọc top-k) GKT chỉ đạt 0.724 và ablation không có khác biệt.
+
+## Kết quả implementation cũ — chỉ để tham khảo lịch sử
+
+Các số sau thuộc DKT-GRU/GKT tự định nghĩa trước khi chuyển sang pyKT, không so sánh trực tiếp với bảng pyKT ở trên. AUC test cũ, trung bình ± độ lệch chuẩn mẫu trên ba seed:
 
 | Dataset | DKT | GKT transition | GKT identity |
 |---|---:|---:|---:|
@@ -59,27 +80,34 @@ Project: [kt-level1](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level1
 - Entity: `25c1101716-i-h-c-qu-c-gia-tp-hcm`.
 - Thêm `WANDB_API_KEY` vào **Secrets** của session; không chèn key vào cell, commit, output hay báo cáo.
 - Đặt `kt_wandb_dataset`, `kt_wandb_action` (`"Save"` hoặc `"Load"`), `kt_wandb_version`, rồi đặt `kt_wandb_submit = True` và chạy cell thao tác. Nếu môi trường chưa có key, cell chỉ hỏi bằng `getpass` khi thực thi. Đặt lại `kt_wandb_submit = False` sau khi xong để tránh lặp thao tác khi chạy lại notebook.
-- Phiên bản đã upload: **v0**, alias **latest**, loại artifact **kt-model-bundle**.
+- Các artifact đã upload trước lần chuyển đổi dưới đây là **legacy v0**, alias **latest**, loại artifact **kt-model-bundle**; không tương thích với model pyKT mới.
 
 | Model | ASSIST2009 | Junyi2015 |
 |---|---|---|
 | DKT | `kt-dkt-assist2009-level1:v0` | `kt-dkt-junyi2015-level1:v0` |
 | GKT | `kt-gkt-assist2009-level1:v0` | `kt-gkt-junyi2015-level1:v0` |
 
+Thực nghiệm pyKT dùng tên mới `kt-pykt-dkt-<dataset>-level1` và `kt-pykt-gkt-<dataset>-level1`, có metadata `implementation=pykt` và `upstream_revision`. Không ghi đè hoặc đổi nhãn các artifact legacy.
+
+| Model (pyKT) | ASSIST2009 | Junyi2015 |
+|---|---|---|
+| DKT | `kt-pykt-dkt-assist2009-level1:v0` | `kt-pykt-dkt-junyi2015-level1:v0` |
+| GKT | `kt-pykt-gkt-assist2009-level1:v2` (v0 là cấu hình cũ; v1 còn file giải thích cũ) | chưa có |
+
 Artifact chứa checkpoint tốt nhất, cấu hình, CSV metrics/lịch sử/dự đoán, biểu đồ, giải thích, metadata nhỏ và source/environment. Không chứa dữ liệu thô, `events_with_split.csv`, `junyi_stream`, secret hoặc checkpoint resume `_last.pt`.
 
 Load kiểm tra model/dataset, manifest và checksum. File đã tồn tại nhưng khác nội dung sẽ làm thao tác dừng, không bị ghi đè. Source tải về nằm riêng dưới `/marimo/kt_wandb_restore/`, không thay notebook đang chạy. Load không tự train hoặc tự đánh giá lại; muốn đánh giá từ đầu vẫn cần chạy tiền xử lý.
 
-Vị trí kết quả trong session:
+Vị trí kết quả **legacy** trong session (không dùng để khôi phục model pyKT):
 
 ```text
 /marimo/kt_dkt/<dataset>/outputs/dkt_test_scores.csv
 /marimo/kt_gkt/<dataset>/outputs/metrics/gkt_test_scores.csv
 ```
 
-Đã xác minh upload cả bốn artifact và tải lại/checksum hai artifact ASSIST2009 từ các session Molab. Chưa xác minh tải lại Junyi hoặc khởi chạy toàn bộ quy trình trong một session mới. Session Molab có thể bị thu hồi; W&B là bản lưu ngoài session.
+Đã xác minh upload bốn artifact **legacy** và tải lại/checksum hai artifact ASSIST2009 legacy từ các session Molab. Việc này không xác nhận quy trình Save/Load mới của pyKT. Chưa xác minh tải lại Junyi hoặc khởi chạy toàn bộ quy trình trong một session mới. Session Molab có thể bị thu hồi; W&B là bản lưu ngoài session.
 
-Hai session Molab có filesystem riêng. Để GKT so sánh và kiểm toán với DKT, cần đưa `dkt_test_scores.csv` và `dkt_dataset_manifest.json` của cùng dataset vào `/marimo/kt_dkt/<dataset>/outputs/` trong session GKT; chỉ Load artifact GKT không khôi phục các file DKT này.
+Hai session Molab có filesystem riêng. Thực nghiệm mới lưu dưới `/marimo/kt_pykt_dkt/<dataset>/` và `/marimo/kt_pykt_gkt/<dataset>/`; so sánh hai model chỉ được dùng kết quả pyKT có cùng dataset, split và phiên bản upstream. Load artifact GKT không tự khôi phục kết quả DKT.
 
 ## Phạm vi nộp bài
 
