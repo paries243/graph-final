@@ -60,6 +60,10 @@ def test_grad_ckpt_policy():
     cfg = {"model": "gkt", "batch_size": 64, "hidden_dim": 64, "emb_size": 64}
     assert grid.decide_grad_ckpt(cfg, "auto", budget_gb=15 * 0.9 / 2)          # Colab T4, 2 workers
     assert not grid.decide_grad_ckpt(cfg, "auto", budget_gb=40 * 0.9 / 3)      # 40 GB, 3 workers
+    c128 = {**cfg, "batch_size": 128, "compile": True}
+    assert not grid.decide_grad_ckpt(c128, "auto", budget_gb=15 * 0.9)         # T4, 1 worker, compiled
+    assert grid.decide_grad_ckpt(c128, "auto", budget_gb=15 * 0.9 / 2)         # T4, 2 workers
+    assert not grid.decide_grad_ckpt(c128, "auto", budget_gb=96 * 0.9 / 3)     # molab 96 GB, 3 workers
     assert grid.decide_grad_ckpt({**cfg, "graph_learner": "vae"}, "auto", budget_gb=12)
     assert not grid.decide_grad_ckpt({"model": "dkt", "batch_size": 256}, "auto", budget_gb=1)
     assert grid.decide_grad_ckpt(cfg, "on", 100) and not grid.decide_grad_ckpt(cfg, "off", 1)

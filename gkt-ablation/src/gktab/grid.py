@@ -128,10 +128,10 @@ class FileLock:
 
 
 # ----------------------------------------------------------------------------- memory policy
-# measured (hidden=emb=64, C=102, L=200): activations kept for backward
-GB_PER_SEQ_NO_CKPT = 0.105   # static / pam / mha
-GB_PER_SEQ_CKPT = 0.005
-GB_VAE_NO_CKPT = 5.5         # dense C x C encoder/decoder at each of the 200 steps, independent of batch
+# measured on a T4 (hidden=emb=64, C=102, L=200), peak GB per sequence without checkpointing
+GB_PER_SEQ_NO_CKPT = 0.131         # eager   (B=64: 8.35 GB)
+GB_PER_SEQ_NO_CKPT_COMPILED = 0.086  # torch.compile (B=64: 5.58 GB, B=128: 11.0 GB)
+GB_VAE_NO_CKPT = 5.5               # dense C x C encoder/decoder at each step (measured on MPS), batch-independent
 
 
 def gpu_info():
@@ -148,10 +148,11 @@ def decide_grad_ckpt(cfg: dict, mode: str, budget_gb: float) -> bool:
     if mode in ("on", "off"):
         return mode == "on"
     scale = (cfg.get("hidden_dim", 64) + cfg.get("emb_size", 64)) / 128
-    need = GB_PER_SEQ_NO_CKPT * scale * int(cfg["batch_size"])
+    per_seq = GB_PER_SEQ_NO_CKPT_COMPILED if cfg.get("compile") else GB_PER_SEQ_NO_CKPT
+    need = per_seq * scale * int(cfg["batch_size"])
     if cfg.get("graph_learner") == "vae":
         need += GB_VAE_NO_CKPT
-    need = need * 1.4 + 0.5  # backward temporaries + CUDA context
+    need = need * 1.1 + 0.5  # safety margin + CUDA context
     return need > budget_gb
 
 
@@ -174,9 +175,9 @@ def run_one(job: Job, args, path: str, data_dir: str, graphs_dir: str) -> str:
     device = pick_device(args.device)
     info = gpu_info()
     budget = info["vram_gb"] * args.mem_fraction if device.type == "cuda" else 1e9
-    cfg["grad_ckpt"] = decide_grad_ckpt(cfg, args.grad_ckpt, budget)
     if args.compile:
         cfg["compile"] = True
+    cfg["grad_ckpt"] = decide_grad_ckpt(cfg, args.grad_ckpt, budget)
     num_c = read_data_config(data_dir)["num_c"]
     entity, project = path.split("/")
     run = wandb.init(entity=entity, project=project, name=job.job_id, group=job.variant,

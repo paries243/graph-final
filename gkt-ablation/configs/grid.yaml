@@ -27,7 +27,7 @@ defaults:
     emb_size: 64
     dropout: 0.5
     lr: 0.01
-    batch_size: 64          # pykt hard-codes 16 for GKT; tier 0 checks the effect of 64 / 128
+    batch_size: 128         # pykt hard-codes 16; tier 0 (fold 0): b64 0.7341 vs b128 0.7369 test AUC
     eval_batch_size: 256
   dkt:                      # pykt configs/kt_config.json + train_config
     model: dkt

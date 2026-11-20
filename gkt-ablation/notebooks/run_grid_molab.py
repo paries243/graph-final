@@ -25,8 +25,8 @@ def _(mo):
 
     1. Fill in the fields (W&B key / GitHub token can also come from environment variables
        `WANDB_API_KEY`, `GH_TOKEN`). The GitHub token only needs *Contents: read-only* on the repo.
-    2. Press the buttons in order. Start with **Tiers = 0** (batch-size calibration), check the
-       report, then run **1,2,3**.
+    2. Press the buttons in order. Defaults (attach the RTX Pro 6000 GPU first): batch 128,
+       compiled, no checkpointing, 3 workers (~11 GB each; 4 vCPUs, one left for W&B/logging).
     """)
     return
 
@@ -39,12 +39,12 @@ def _(mo, os):
     entity = mo.ui.text(value=os.environ.get("WANDB_ENTITY", ""), label="W&B entity (empty = default)")
     wandb_key = mo.ui.text(value=os.environ.get("WANDB_API_KEY", ""), kind="password", label="WANDB_API_KEY")
     gh_token = mo.ui.text(value=os.environ.get("GH_TOKEN", ""), kind="password", label="GH_TOKEN")
-    tiers = mo.ui.text(value="0", label="Tiers (0 first, then 1,2,3)")
-    workers = mo.ui.number(start=1, stop=16, value=3, label="Worker processes")
+    tiers = mo.ui.text(value="1,2,3", label="Tiers")
+    workers = mo.ui.number(start=1, stop=16, value=3, label="Worker processes (~11 GB each)")
     steal = mo.ui.checkbox(value=True, label="Steal Colab's leftovers")
-    grad_ckpt = mo.ui.dropdown(["auto", "on", "off"], value="auto", label="grad_ckpt")
+    grad_ckpt = mo.ui.dropdown(["auto", "on", "off"], value="off", label="grad_ckpt")
     mem_fraction = mo.ui.number(start=0.1, stop=1.0, step=0.05, value=0.9, label="VRAM share (all workers)")
-    use_compile = mo.ui.checkbox(value=False, label="torch.compile GKT step")
+    use_compile = mo.ui.checkbox(value=True, label="torch.compile GKT step")
     mo.vstack([
         mo.hstack([repo, branch]), raw, mo.hstack([entity, wandb_key, gh_token]),
         mo.hstack([tiers, workers, steal]), mo.hstack([grad_ckpt, mem_fraction, use_compile]),
@@ -146,8 +146,8 @@ def _(mo):
 def _(PKG_DIR, check_btn, installed, mo, stream, sys):
     mo.stop(not (check_btn.value and installed), mo.md("Press **2 · Tests + benchmark** (after step 1)."))
     stream([sys.executable, "-m", "pytest", "-q", "tests"], cwd=PKG_DIR)
-    stream([sys.executable, "-m", "gktab", "bench", "--batch-sizes", "16,64,128", "--ckpt", "off,on",
-            "--learners", "static,vae"], cwd=PKG_DIR)
+    stream([sys.executable, "-m", "gktab", "bench", "--batch-sizes", "128", "--ckpt", "off",
+            "--learners", "static,vae", "--compile"], cwd=PKG_DIR)
     return
 
 
