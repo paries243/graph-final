@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gktab"
+version = "0.1.0"
+description = "GKT ablation study on ASSISTments 2017, built on a frozen pykt commit"
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.1",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "pyarrow",
+    "pyyaml",
+    "wandb>=0.17",
+    # pykt frozen at a fixed commit (preprocessing, fold split, DKT, reference GKT)
+    "pykt-toolkit @ git+https://github.com/pykt-team/pykt-toolkit@ccbaf37b07e3e7ff7b2415475b2faacb967d54ea",
+    # imported by pykt/__init__ but missing from its install_requires
+    "entmax",
+    "tqdm",
+    "einops",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gktab = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
