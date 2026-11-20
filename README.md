@@ -111,6 +111,46 @@ Vị trí kết quả **legacy** trong session (không dùng để khôi phục 
 
 Hai session Molab có filesystem riêng. Thực nghiệm mới lưu dưới `/marimo/kt_pykt_dkt/<dataset>/` và `/marimo/kt_pykt_gkt/<dataset>/`; so sánh hai model chỉ được dùng kết quả pyKT có cùng dataset, split và phiên bản upstream. Load artifact GKT không tự khôi phục kết quả DKT.
 
+## Cấp độ 2 — GRKT (KDD 2024) trên toàn bộ dữ liệu
+
+Notebook: [`notebooks/level2/DKT.ipynb`](notebooks/level2/DKT.ipynb) và [`notebooks/level2/GRKT.ipynb`](notebooks/level2/GRKT.ipynb). Chạy trên Molab GPU (RTX PRO 6000 Blackwell): [DKT](https://molab.marimo.io/notebooks/nb_R3Nw9UQyiZg7sKDb5cdK9z), [GRKT](https://molab.marimo.io/notebooks/nb_3Mgfm6FTzGBHc5PKLpPRiz).
+
+- **Phương pháp mới:** GRKT (Cui et al., KDD 2024), mã upstream [JJCui96/GRKT](https://github.com/JJCui96/GRKT) ghim tại `a46c79a87a7c3338b9d76f226202b514924efef3`, dùng nguyên lớp mô hình. Repo upstream không có file LICENSE. Phần tự viết trong notebook:
+  - adapter từ batch pyKT sang GRKT;
+  - đồ thị tương tự/tiên quyết, dùng công thức upstream nhưng **chỉ tính trên tập train** (script upstream tính trên toàn bộ dữ liệu);
+  - vòng huấn luyện theo cùng giao thức với DKT;
+  - ánh xạ câu hỏi chỉ từ train, câu hỏi không có trong train dùng UNK.
+- **Dữ liệu:** ASSISTments 2009 và ASSISTments 2017, **không lấy mẫu** (`sample_fraction = 1.0`). Chia theo học viên 70/15/15 với seed 42. Ba seed huấn luyện 42/123/2026, tối đa 25 epoch, chọn checkpoint theo AUC validation, patience 10. ASSIST2017 lấy từ ASSISTments 2017 Data Mining Competition; artifact W&B `kt-level2/assist2017-raw:v0` là bản gzip của file gốc, notebook kiểm tra SHA256 khi tải.
+- **Thời gian:** GRKT dùng chỉ số bước làm thời gian cho cả hai bộ, vì dữ liệu ASSIST2009 trong pipeline này không có timestamp. Upstream GRKT dùng Gumbel-softmax cả khi suy luận nên lúc đánh giá cố định nhiễu bằng seed 0.
+- **Kiểm toán GRKT:** 23/23 PASS cho mỗi bộ dữ liệu. Các mục kiểm tra:
+  - split và events hash trùng DKT;
+  - đồ thị dựng lại từ train khớp với đồ thị đã lưu, thêm dữ liệu valid/test không làm đồ thị thay đổi;
+  - target test trùng DKT theo từng dòng `[user_id, event_pos, skill_idx, correct]` ở mọi seed.
+
+| Dataset | Học viên | Tương tác | Target test | Model | AUC | ACC | BCE | Brier |
+|---|---|---|---|---|---|---|---|---|
+| ASSIST2009 | 3.852 | 282.619 | 38.601 | DKT | 0.73791 ± 0.00095 | 0.72584 ± 0.00148 | 0.55423 ± 0.00087 | 0.18613 ± 0.00037 |
+| | | | | GRKT | **0.75562 ± 0.00082** | 0.72926 ± 0.00184 | 0.55198 ± 0.00553 | 0.18406 ± 0.00137 |
+| ASSIST2017 | 1.708 | 936.572 | 137.096 | DKT | 0.70040 ± 0.00030 | 0.67723 ± 0.00033 | 0.59911 ± 0.00027 | 0.20633 ± 0.00011 |
+| | | | | GRKT | **0.72780 ± 0.00112** | 0.69909 ± 0.00229 | 0.57861 ± 0.00093 | 0.19726 ± 0.00046 |
+
+Lưu ý: DKT trên ASSIST2017 dừng ở giới hạn 25 epoch khi AUC validation vẫn còn tăng (best epoch = 25 ở cả ba seed), nên khoảng cách với GRKT trên bộ này có thể bị phóng đại.
+
+W&B project [`kt-level2`](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level2):
+
+| Model | ASSIST2009 | ASSIST2017 |
+|---|---|---|
+| DKT | `kt-pykt-dkt-assist2009-level2:v0` | `kt-pykt-dkt-assist2017-level2:v0` |
+| GRKT | `kt-grkt-assist2009-level2:v0` | `kt-grkt-assist2017-level2:v0` |
+
+GRKT sao lưu từng seed đã xong thành artifact `kt-grkt-<dataset>-grkt_seed_<seed>-run`. Checkpoint chỉ được dùng lại khi khớp cấu hình, revision, đồ thị, events hash và số target từng split. Ba yêu cầu môi trường trên Molab:
+
+- Molab ghi Secret vào `/marimo/.env` nhưng không nạp vào kernel, nên cell import tự đọc file này.
+- Cần `pandas<3`, vì bước làm sạch ASSIST lỗi trên pandas 3.
+- Phải cài pyKT kèm metadata `direct_url.json` để qua bước kiểm tra revision.
+
+Phần còn thiếu của Cấp độ 2: trực quan hóa quỹ đạo tri thức theo khái niệm/thời gian, đo ≥2 tiêu chí hợp lý của quỹ đạo, và một phân tích nâng cao (calibration/ECE).
+
 ## Phạm vi nộp bài
 
 Repo cung cấp notebook và kết quả thực nghiệm cấp độ 1. Báo cáo 12–18 trang, slide, bảng đóng góp và video dự phòng vẫn là sản phẩm riêng; cần khai báo phần mã nguồn mở/AI đã sử dụng. Notebook hiện chưa có giao diện chọn người học tùy ý cho demo vấn đáp.

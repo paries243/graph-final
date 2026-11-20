@@ -1,7 +1,7 @@
 gdown
 matplotlib
 numpy>=2.0,<2.5
-pandas
+pandas>=2.2,<3
 pykt-toolkit @ git+https://github.com/pykt-team/pykt-toolkit.git@ccbaf37b07e3e7ff7b2415475b2faacb967d54ea
 entmax==1.3
 rarfile
