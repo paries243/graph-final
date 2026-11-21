@@ -185,7 +185,7 @@ Nhận xét:
   - DKT cục bộ hơn (9.4 so với 6.1): nó thay đổi ít, nhưng thường thay đổi sai hướng.
   - Calibration của hai model tương đương (ECE khoảng 0.01).
   - DKT trên bộ này dừng ở giới hạn 25 epoch (xem lưu ý ở trên).
-- **Đồ thị không tự làm quỹ đạo cục bộ hơn:** GRKT truyền cập nhật theo cạnh rel/pre nên các concept khác thay đổi nhiều hơn DKT trên cả hai bộ. Trạng thái nắm vững là proxy do model tạo ra, không phải ground truth.
+- **Có đồ thị nhưng GRKT không cục bộ hơn DKT:** trên cả hai bộ, GRKT làm thay đổi mạnh nhiều concept ngoài lân cận đồ thị hơn DKT. Chưa có ablation đồ thị của GRKT nên chưa tách được phần do đồ thị. Trạng thái nắm vững là proxy do model tạo ra, không phải ground truth.
 
 Ca điển hình và dashboard. Figure và ca phân tích dùng seed GRKT có AUC validation cao nhất: 2026 cho ASSIST2009, 123 cho ASSIST2017.
 
