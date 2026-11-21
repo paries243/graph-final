@@ -113,7 +113,7 @@ Hai session Molab có filesystem riêng. Thực nghiệm mới lưu dưới `/ma
 
 ## Cấp độ 2 — GRKT (KDD 2024) trên toàn bộ dữ liệu
 
-Notebook: [`notebooks/level2/DKT.ipynb`](notebooks/level2/DKT.ipynb) và [`notebooks/level2/GRKT.ipynb`](notebooks/level2/GRKT.ipynb). Chạy trên Molab GPU (RTX PRO 6000 Blackwell): [DKT](https://molab.marimo.io/notebooks/nb_R3Nw9UQyiZg7sKDb5cdK9z), [GRKT](https://molab.marimo.io/notebooks/nb_3Mgfm6FTzGBHc5PKLpPRiz).
+Notebook: [`notebooks/level2/DKT.ipynb`](notebooks/level2/DKT.ipynb) và [`notebooks/level2/GRKT.ipynb`](notebooks/level2/GRKT.ipynb). Chạy trên Molab GPU (RTX PRO 6000 Blackwell): [DKT](https://molab.marimo.io/notebooks/nb_R3Nw9UQyiZg7sKDb5cdK9z), [GRKT huấn luyện](https://molab.marimo.io/notebooks/nb_3Mgfm6FTzGBHc5PKLpPRiz), [GRKT phân tích (mục 9)](https://molab.marimo.io/notebooks/nb_iuNoF3eEg7U4hWkM14Awz4).
 
 - **Phương pháp mới:** GRKT (Cui et al., KDD 2024), mã upstream [JJCui96/GRKT](https://github.com/JJCui96/GRKT) ghim tại `a46c79a87a7c3338b9d76f226202b514924efef3`, dùng nguyên lớp mô hình. Repo upstream không có file LICENSE. Phần tự viết trong notebook:
   - adapter từ batch pyKT sang GRKT;
@@ -141,7 +141,7 @@ W&B project [`kt-level2`](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-l
 | Model | ASSIST2009 | ASSIST2017 |
 |---|---|---|
 | DKT | `kt-pykt-dkt-assist2009-level2:v0` | `kt-pykt-dkt-assist2017-level2:v0` |
-| GRKT | `kt-grkt-assist2009-level2:v0` | `kt-grkt-assist2017-level2:v0` |
+| GRKT | `kt-grkt-assist2009-level2:v2` | `kt-grkt-assist2017-level2:v2` |
 
 GRKT sao lưu từng seed đã xong thành artifact `kt-grkt-<dataset>-grkt_seed_<seed>-run`. Checkpoint chỉ được dùng lại khi khớp cấu hình, revision, đồ thị, events hash và số target từng split. Ba yêu cầu môi trường trên Molab:
 
@@ -149,11 +149,58 @@ GRKT sao lưu từng seed đã xong thành artifact `kt-grkt-<dataset>-grkt_seed
 - Cần `pandas<3`, vì bước làm sạch ASSIST lỗi trên pandas 3.
 - Phải cài pyKT kèm metadata `direct_url.json` để qua bước kiểm tra revision.
 
-Phần còn thiếu của Cấp độ 2: trực quan hóa quỹ đạo tri thức theo khái niệm/thời gian, đo ≥2 tiêu chí hợp lý của quỹ đạo, và một phân tích nâng cao (calibration/ECE).
+### Phân tích quỹ đạo tri thức, hiệu chỉnh và ca điển hình
+
+Mục 9 của notebook GRKT, bật bằng cờ `grkt_run_analysis`. Notebook nạp lại checkpoint GRKT và DKT của cả 3 seed rồi chạy trên đúng loader test. Trước khi tính chỉ số, notebook assert rằng xác suất tính lại khớp file dự đoán test: GRKT sai lệch < 1e-5, DKT < 1e-4.
+
+- **Trạng thái nắm vững $m_t$:**
+  - GRKT: $m_t=\sigma(\text{master}_t)$, vì `know_master_proj` trả về logit và $p=\sigma(\text{master}-\text{độ khó})$.
+  - DKT: $m_t$ là xác suất dự đoán đúng của từng concept sau bước $t$.
+- **Ký hiệu:**
+  - $\Delta_t=m_{t+1}-m_t$ là thay đổi do câu trả lời ở bước $t$.
+  - $R(c)$ là các concept kề với concept $c$ trong đồ thị rel/pre dựng **chỉ từ train**, bỏ chính $c$; $U(c)$ là các concept còn lại.
+  - Dùng $\epsilon=0.01$.
+- **Tiêu chí 1 — nhất quán hướng:**
+  - Sau câu trả lời đúng: tỉ lệ bước có $\Delta_t[c]\ge-\epsilon$ (target), và tỉ lệ bước có trung bình $\Delta_t$ trên $R(c)$ $\ge-\epsilon$ (liên quan).
+  - Sau câu trả lời sai: tỉ lệ bước có $\Delta_t[c]\le\epsilon$.
+- **Tiêu chí 2 — tính cục bộ:**
+  - Tỉ lệ $\overline{|\Delta_t[c]|}\,/\,\overline{|\Delta_t[U(c)]|}$, càng cao càng cục bộ.
+  - Tỉ lệ concept không liên quan có $|\Delta_t|>0.05$, càng thấp càng tốt.
+- **Phân tích nâng cao — calibration:** ECE/MCE với 15 bin đều nhau, kèm reliability diagram.
+
+Số liệu là trung bình ± độ lệch chuẩn trên 3 seed, tính trên mọi bước test có cả bước kế tiếp: 37.791 bước (ASSIST2009) và 135.591 bước (ASSIST2017).
+
+| Dataset | Model | Hướng, đúng (target) | Hướng, đúng (liên quan) | Hướng, sai (target) | Tỉ lệ cục bộ | Không liên quan, \|Δ\|>0.05 | ECE | MCE |
+|---|---|---|---|---|---|---|---|---|
+| ASSIST2009 | DKT | 0.919 ± 0.019 | 0.922 ± 0.007 | 0.877 ± 0.024 | 4.69 ± 0.24 | 0.060 ± 0.006 | 0.011 ± 0.002 | 0.030 ± 0.004 |
+| | GRKT | 0.874 ± 0.019 | 0.798 ± 0.034 | 0.862 ± 0.023 | 4.38 ± 0.72 | 0.106 ± 0.016 | 0.043 ± 0.011 | 0.098 ± 0.014 |
+| ASSIST2017 | DKT | 0.714 ± 0.010 | 0.659 ± 0.012 | 0.576 ± 0.015 | 9.40 ± 0.82 | 0.019 ± 0.005 | 0.007 ± 0.002 | 0.030 ± 0.011 |
+| | GRKT | 0.851 ± 0.034 | 0.787 ± 0.026 | 0.836 ± 0.093 | 6.13 ± 1.64 | 0.047 ± 0.008 | 0.010 ± 0.003 | 0.024 ± 0.005 |
+
+Nhận xét:
+
+- **ASSIST2009:** GRKT có AUC cao hơn nhưng quỹ đạo kém nhất quán hơn DKT, nhất là với concept liên quan (0.798 so với 0.922). GRKT làm thay đổi mạnh nhiều concept không liên quan hơn (10.6% so với 6.0%). ECE của GRKT gấp khoảng 4 lần DKT (0.043 so với 0.011).
+- **ASSIST2017:** kết quả đảo chiều về hướng.
+  - GRKT nhất quán hơn rõ rệt, nhất là sau câu trả lời sai (0.836 so với 0.576).
+  - DKT cục bộ hơn (9.4 so với 6.1): nó thay đổi ít, nhưng thường thay đổi sai hướng.
+  - Calibration của hai model tương đương (ECE khoảng 0.01).
+  - DKT trên bộ này dừng ở giới hạn 25 epoch (xem lưu ý ở trên).
+- **Đồ thị không tự làm quỹ đạo cục bộ hơn:** GRKT truyền cập nhật theo cạnh rel/pre nên các concept khác thay đổi nhiều hơn DKT trên cả hai bộ. Trạng thái nắm vững là proxy do model tạo ra, không phải ground truth.
+
+Ca điển hình và dashboard. Figure và ca phân tích dùng seed GRKT có AUC validation cao nhất: 2026 cho ASSIST2009, 123 cho ASSIST2017.
+
+- **Quỹ đạo học viên điển hình:** `grkt_typical_{thấp,trung vị,cao}.png` gồm 3 học viên test có ≥ 50 target, xếp theo tỉ lệ trả lời đúng. Mỗi hình có heatmap GRKT và DKT trên các concept đã luyện, cùng đường $m_t$ của 4 concept luyện nhiều nhất.
+- **Nhiệm vụ 3:** `grkt_case_studies.csv` có 5 ca đoán đúng và 5 ca đoán sai cho mỗi bộ, mỗi ca là một học viên và một concept khác nhau. Mỗi ca ghi:
+  - p của GRKT và của DKT, $m_t$ trước khi trả lời;
+  - 10 tương tác gần nhất;
+  - top-3 concept liên quan cùng số lần học viên đã trả lời đúng chúng.
+- **Kiểu lỗi tự tin của GRKT:** ca sai thường là $p\approx0.95$–$0.99$ sau một chuỗi trả lời đúng (học viên trượt), hoặc $p<0.08$ sau chuỗi trả lời sai (học viên đoán đúng).
+- **Dashboard:** chọn một học viên test trong dropdown để xem lịch sử, $p$ GRKT/DKT từng bước, heatmap trạng thái và bằng chứng của dự đoán cuối.
+- **File kết quả:** `grkt_trajectory_criteria.csv`, `grkt_calibration.csv` và `grkt_reliability_diagram.png` nằm trong bundle GRKT `:v2`.
 
 ## Phạm vi nộp bài
 
-Repo cung cấp notebook và kết quả thực nghiệm cấp độ 1. Báo cáo 12–18 trang, slide, bảng đóng góp và video dự phòng vẫn là sản phẩm riêng; cần khai báo phần mã nguồn mở/AI đã sử dụng. Notebook hiện chưa có giao diện chọn người học tùy ý cho demo vấn đáp.
+Repo cung cấp notebook và kết quả thực nghiệm cấp độ 1–2. Báo cáo 12–18 trang, slide, bảng đóng góp và video dự phòng vẫn là sản phẩm riêng; cần khai báo phần mã nguồn mở/AI đã sử dụng. Mục 9 của notebook GRKT có dashboard chọn học viên test để demo vấn đáp.
 
 ## Tham khảo: pipeline ASSISTments 2017 cũ
 
