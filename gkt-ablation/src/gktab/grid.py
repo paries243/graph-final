@@ -175,7 +175,7 @@ def run_one(job: Job, args, path: str, data_dir: str, graphs_dir: str) -> str:
     device = pick_device(args.device)
     info = gpu_info()
     budget = info["vram_gb"] * args.mem_fraction if device.type == "cuda" else 1e9
-    if args.compile:
+    if args.compile and cfg.get("model", "gkt") == "gkt":
         cfg["compile"] = True
     cfg["grad_ckpt"] = decide_grad_ckpt(cfg, args.grad_ckpt, budget)
     num_c = read_data_config(data_dir)["num_c"]

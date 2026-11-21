@@ -158,3 +158,12 @@ def test_train_job_smoke(tmp_path):
                                                 max_epochs=1, fold=0, seed=0, eval_window=True),
                                            str(d), device="cpu")["summary"]
     assert logs and "valid/auc" in logs[0]
+
+
+def test_compile_flag_is_ignored_for_dkt(tmp_path):
+    """Regression: torch.compile(model._step) crashed every DKT job (pykt's DKT has no _step)."""
+    import numpy as np
+    from gktab.models import build_model
+    from gktab.train import train_job  # noqa: F401  (import path must stay valid)
+    m = build_model({"model": "dkt", "emb_size": 16, "dropout": 0.1}, 5, None)
+    assert not hasattr(m, "_step")

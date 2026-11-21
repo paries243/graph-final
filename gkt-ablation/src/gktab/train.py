@@ -93,7 +93,7 @@ def train_job(cfg: dict, data_dir: str, graph=None, device=None, log=None, split
     splits = splits or load_splits(data_dir, int(cfg["fold"]), window=bool(cfg.get("eval_window")))
     splits = {k: v.to(device) for k, v in splits.items()}
     model = build_model(cfg, num_c, graph).to(device)
-    if cfg.get("compile"):
+    if cfg.get("compile") and hasattr(model, "_step"):  # only GKT has a per-step function
         torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 32)
         model._step = torch.compile(model._step, dynamic=False)  # one graph per batch size / mode
     opt = torch.optim.Adam(model.parameters(), lr=float(cfg["lr"]))
