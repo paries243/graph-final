@@ -1,0 +1,11 @@
+id,student_idx,segment_idx,step_idx,concept,target,prior_correct,prior_attempts,p_gkt,p_dkt,evidence
+T1,204,1,96,n-number-sense-operations,0,0,3,0.008,0.065,"Lịch sử cùng KC trước lượt này: đúng 0/3; 4/5 lượt gần nhất sai; y=0 (học sinh sai). GKT p=0.008 và DKT p=0.065, nên mô hình dự báo học sinh sẽ sai."
+T2,121,1,180,supplementary-angles,0,1,5,0.008,0.026,"Lịch sử cùng KC trước lượt này: đúng 1/5; 4/5 lượt gần nhất sai; y=0 (học sinh sai). GKT p=0.008 và DKT p=0.026, nên mô hình dự báo học sinh sẽ sai."
+T3,180,1,86,supplementary-angles,0,2,9,0.009,0.027,"Lịch sử cùng KC trước lượt này: đúng 2/9; 4/5 lượt gần nhất sai; y=0 (học sinh sai). GKT p=0.009 và DKT p=0.027, nên mô hình dự báo học sinh sẽ sai."
+T4,227,0,59,supplementary-angles,0,2,11,0.010,0.051,"Lịch sử cùng KC trước lượt này: đúng 2/11; hai lượt gần nhất sai, dù trước đó có hai lượt đúng liên tiếp; y=0 (học sinh sai). GKT p=0.010 và DKT p=0.051, nên mô hình dự báo học sinh sẽ sai."
+T5,252,0,129,pythagorean-theorem,0,0,3,0.010,0.037,"Lịch sử cùng KC trước lượt này: đúng 0/3; 4 lượt liên tiếp gần nhất sai; y=0 (học sinh sai). GKT p=0.010 và DKT p=0.037, nên mô hình dự báo học sinh sẽ sai."
+X1,156,3,164,least-common-multiple,1,4,19,0.014,0.050,"Lịch sử cùng KC trước lượt này: đúng 4/19 và lượt kế trước sai; y=1 (học sinh đúng). GKT p=0.014 và DKT p=0.050, nhưng cả hai mô hình đoán sai; GKT sai nặng hơn."
+X2,245,0,183,area,1,5,17,0.015,0.066,"Lịch sử cùng KC trước lượt này: đúng 5/17 và lượt kế trước sai; y=1 (học sinh đúng). GKT p=0.015 và DKT p=0.066, nhưng cả hai mô hình đoán sai."
+X3,275,8,125,pattern-finding,1,9,37,0.016,0.132,"Lịch sử cùng KC trước lượt này: đúng 9/37; 2/5 lượt gần nhất đúng; y=1 (học sinh đúng). GKT p=0.016 và DKT p=0.132, nhưng cả hai mô hình đoán sai; GKT vẫn gần 0 còn DKT ít cực đoan hơn."
+X4,181,2,10,reading-graph,1,2,10,0.016,0.072,"Lịch sử cùng KC trước lượt này: đúng 2/10 và lượt kế trước sai; đây là lượt thứ 10 của đoạn nên lịch sử còn ngắn; y=1 (học sinh đúng). GKT p=0.016 và DKT p=0.072, nhưng cả hai mô hình đoán sai."
+X5,190,4,168,pattern-finding,1,14,50,0.017,0.071,"Lịch sử cùng KC trước lượt này: đúng 14/50 và lượt kế trước sai; y=1 (học sinh đúng). GKT p=0.017 và DKT p=0.071, nhưng cả hai mô hình đoán sai; GKT gần như loại trừ khả năng đúng."

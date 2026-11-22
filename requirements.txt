@@ -1,9 +1,0 @@
-torch
-torchvision
-torchaudio
-pykt-toolkit
-pandas
-numpy
-scikit-learn
-matplotlib
-jupyterlab

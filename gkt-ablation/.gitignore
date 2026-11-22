@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+__marimo__/
+wandb/
+gktab_cache/
+data/
+*.npz
+*.pt
+.DS_Store
+!dashboard/bundle/test.npz
+!dashboard/bundle/models/*/*.pt
+.venv/
