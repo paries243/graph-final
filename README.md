@@ -12,7 +12,7 @@
 ```bash
 git clone https://github.com/paries243/graph-final.git
 cd graph-final
-git worktree add --detach ../kt-grid 46d1b1ab90068cf277e55f353c3092b797f0aa09
+git worktree add --detach ../kt-grid 1235027680ff7220763944a0ac8a55993459c15b
 cd ../kt-grid/gkt-ablation
 python -m venv .venv
 . .venv/bin/activate
@@ -20,7 +20,7 @@ python -m pip install -r dashboard/requirements.txt
 python -m streamlit run dashboard/app.py
 ```
 
-Chọn học sinh và bước làm bài để xem lịch sử, xác suất **trước** khi biết đáp án và các khái niệm liên quan. Đổi `trans` sang `zero` hoặc `dkt` ở cùng bước để so sánh. Dừng dashboard bằng `Ctrl+C` trước khi chạy mục 2.
+Để trình bày **Bảng III**, chọn một trong 10 mã **T1–T5** (GKT dự đoán đúng) hoặc **X1–X5** (GKT dự đoán sai) ở thanh bên. Dashboard mở đúng lượt làm bài, cho xem kết quả thật, lịch sử của khái niệm và xác suất GKT/DKT trước câu trả lời. Muốn khám phá ngoài bảng, chọn thủ công học sinh, bước hoặc mô hình. Dừng dashboard bằng `Ctrl+C` trước khi chạy mục 2.
 
 **2. ASSIST2017 — tính lại kết quả GKT/DKT.** Để đọc artifact cần tài khoản có quyền với [W&B `23c11046-hcmus/gkt-ablation`](https://wandb.ai/23c11046-hcmus/gkt-ablation). Từ thư mục `kt-grid/gkt-ablation` và môi trường ảo ở trên:
 
