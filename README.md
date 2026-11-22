@@ -2,6 +2,8 @@
 
 Repo chứa mã tái lập báo cáo Cấp độ 1–2. Toàn bộ mã chạy từ **nhánh `main`**; không cần đổi nhánh để mở dashboard.
 
+**Đóng góp của Vikko ([@vikikesho](https://github.com/vikikesho)):** xây dựng lưới ablation GKT trên ASSIST2017, cấu hình huấn luyện trên Molab/Colab, sửa lỗi `torch.compile` khi chạy DKT và triển khai dashboard Streamlit offline. [Xem 4 commit gốc của Vikko trên `main`](https://github.com/paries243/graph-final/commits/main/?author=vikikesho).
+
 | Phần trong báo cáo | Dữ liệu và giao thức | Mã và minh chứng |
 |---|---|---|
 | Dự đoán, ablation GKT và đối chứng DKT | ASSIST2017 đầy đủ; pyKT, 5 fold dùng chung tập test. 28 biến thể ở seed 42; riêng `trans`, `dkt`, `zero` chạy 3 seed | [Lưới GKT](gkt-ablation/), [notebook tính chỉ số](notebooks/level1/GKT_grid_analysis.ipynb), [10 ca Bảng III](gkt-ablation/dashboard/bundle/report_cases.csv) |
