@@ -1,4 +1,59 @@
-# Graph Final — Knowledge Tracing, cấp độ 1
+# Graph Final — Knowledge Tracing trên ASSISTments
+
+## Tái lập kết quả trong báo cáo
+
+| Thực nghiệm | Dữ liệu | Cách đối chiếu |
+|---|---|---|
+| GKT, DKT và ablation (Cấp độ 1) | ASSIST2017, giao thức pyKT | 28 biến thể ở seed 42; riêng `trans`, `dkt`, `zero` chạy 3 seed × 5 fold |
+| GRKT và DKT (Cấp độ 2) | ASSIST2009 và ASSIST2017, toàn bộ người học hợp lệ | Split cố định theo người học 70/15/15; ba seed huấn luyện 42, 123, 2026 |
+
+**1. Chạy demo offline.** Clone repo và lấy đúng phiên bản chứa dashboard, dữ liệu test và checkpoint. Các lệnh dưới đây dành cho macOS/Linux. Chỉ cần mạng khi tải mã và cài phụ thuộc; demo chạy bằng CPU, không cần W&B.
+
+```bash
+git clone https://github.com/paries243/graph-final.git
+cd graph-final
+git worktree add --detach ../kt-grid 46d1b1ab90068cf277e55f353c3092b797f0aa09
+cd ../kt-grid/gkt-ablation
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+Chọn học sinh và bước làm bài để xem lịch sử, xác suất **trước** khi biết đáp án và các khái niệm liên quan. Đổi `trans` sang `zero` hoặc `dkt` ở cùng bước để so sánh. Dừng dashboard bằng `Ctrl+C` trước khi chạy mục 2.
+
+**2. ASSIST2017 — tính lại kết quả GKT/DKT.** Để đọc artifact cần tài khoản có quyền với [W&B `23c11046-hcmus/gkt-ablation`](https://wandb.ai/23c11046-hcmus/gkt-ablation). Từ thư mục `kt-grid/gkt-ablation` và môi trường ảo ở trên:
+
+```bash
+python -m pip install -e . jupyterlab
+wandb login
+python -m gktab report --entity 23c11046-hcmus --grid configs/grid.yaml --out ablation_seed42.csv
+cd ../../graph-final
+jupyter lab notebooks/level1/GKT_grid_analysis.ipynb
+```
+
+Trong notebook, chọn kernel của môi trường vừa cài và chạy các cell đến hết mục **Metrics**. Kết quả hợp lệ khi có **45 run, 0 thiếu**. Trong `outputs/level1_grid/table_seeds.csv`, `auc_count` phải bằng 3 cho từng mô hình; AUC kỳ vọng: `trans` **0.73537**, `dkt` **0.71530**, `zero` **0.69621**. Bảng này lấy trung bình 5 fold trong từng seed, rồi tính trung bình và độ lệch chuẩn giữa 3 seed. `ablation_seed42.csv` là bảng khác: 28 biến thể ở **một seed**, độ lệch chuẩn theo fold. Không coi fold là seed.
+
+Để **huấn luyện mới** thay vì chỉ đọc kết quả, cần GPU (Molab/Colab), quyền đọc raw artifact và một project W&B riêng có quyền ghi. Từ `kt-grid/gkt-ablation`, chạy lệnh dưới sau khi đặt `WANDB_ENTITY` và `WANDB_PROJECT` thành entity và **project đích của bạn**. Dùng `configs/grid.yaml` cho seed 42; dùng hai cấu hình trong `notebooks/level1/` của checkout `main` cho seed 123 và 2026.
+
+```bash
+export GKTAB_RAW_ARTIFACT=23c11046-hcmus/gkt-ablation/assist2017-raw:v0
+python -m gktab run --entity "${WANDB_ENTITY:?}" --project "${WANDB_PROJECT:?}" --grid configs/grid.yaml --tiers 1,2,3 --steal
+for seed in 123 2026; do
+  python -m gktab run --entity "$WANDB_ENTITY" --project "$WANDB_PROJECT" --grid "../../graph-final/notebooks/level1/grid-seed${seed}.yaml" --variants trans,dkt,zero --steal
+done
+```
+
+**3. ASSIST2009 và ASSIST2017 — đánh giá lại GRKT/DKT.** Dùng [project W&B `kt-level2`](https://wandb.ai/25c1101716-i-h-c-qu-c-gia-tp-hcm/kt-level2) với quyền đọc. Với từng dataset `assist2009` hoặc `assist2017`:
+
+1. Chọn bundle `kt-pykt-dkt-<dataset>-level2:v0` cho DKT và `kt-grkt-<dataset>-level2:v2` cho GRKT. `results/config.json` là cấu hình của lần chạy báo cáo; `source/notebook.py` là notebook Molab đúng phiên bản. Có thể xem CSV trong bundle mà không cần GPU.
+2. Muốn đánh giá từ checkpoint, mở **bản sao** notebook trong Molab. Trước khi chạy cell, tắt các cờ `*_run_*`, `kt_wandb_submit` và `grkt_wandb_run_backup` (nếu có). Đặt secret `WANDB_API_KEY` trong Molab, chọn `kt_wandb_action="Load"`, dataset và version tương ứng. Bật `kt_wandb_submit` để nạp một lần rồi tắt lại. Không dùng `Save` vào project của nhóm.
+3. Bật `*_run_data_pipeline`, `*_run_evaluation`, `*_run_analysis`, giữ `*_run_training=False`. Đối chiếu AUC với bảng Cấp độ 2 bên dưới: GRKT **0.75562 / 0.72780**, DKT **0.73791 / 0.70040** (theo thứ tự ASSIST2009 / ASSIST2017). Muốn huấn luyện từ đầu, dùng đúng cấu hình đã lưu (batch 128, tối đa 25 epoch), chạy DKT trước rồi GRKT.
+4. Đối chiếu `student_split.json`: một người học chỉ thuộc một tập. Đồ thị GRKT chỉ dựng từ train. Xem `grkt_trajectory_criteria.csv`, `grkt_calibration.csv` và `grkt_case_studies.csv` để kiểm tra hai tiêu chí quỹ đạo, calibration, 5 ca dự đoán đúng và 5 ca dự đoán sai trên từng bộ.
+
+### Thực nghiệm cũ — không dùng để tái lập kết quả nộp
+
+Các mục từ đây đến hết phần “Lưu và tải kết quả từ W&B” mô tả giao thức cũ. Chúng không phải Cấp độ 1 trong báo cáo.
 
 Hai notebook dùng trực tiếp **DKT (LSTM)** và **GKT** từ **pyKT** trên **ASSISTments 2009** và **Junyi Academy 2015**. Không định nghĩa lại kiến trúc model trong notebook. GKT so sánh đồ thị chuyển tiếp chỉ tính từ train với đồ thị đơn vị.
 
