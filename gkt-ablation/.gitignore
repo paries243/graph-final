@@ -9,3 +9,6 @@ data/
 *.npz
 *.pt
 .DS_Store
+!dashboard/bundle/test.npz
+!dashboard/bundle/models/*/*.pt
+.venv/

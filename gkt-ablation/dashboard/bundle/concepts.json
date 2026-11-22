@@ -1,0 +1,614 @@
+[
+ {
+  "id": 0,
+  "name": "properties-of-geometric-figures",
+  "train_n": 12129,
+  "train_rate": 0.33737
+ },
+ {
+  "id": 1,
+  "name": "sum-of-interior-angles-more-than-3-sides",
+  "train_n": 8196,
+  "train_rate": 0.30454
+ },
+ {
+  "id": 2,
+  "name": "point-plotting",
+  "train_n": 11803,
+  "train_rate": 0.37126
+ },
+ {
+  "id": 3,
+  "name": "transformations-rotations",
+  "train_n": 3448,
+  "train_rate": 0.34252
+ },
+ {
+  "id": 4,
+  "name": "reading-graph",
+  "train_n": 12500,
+  "train_rate": 0.41912
+ },
+ {
+  "id": 5,
+  "name": "area",
+  "train_n": 22646,
+  "train_rate": 0.30363
+ },
+ {
+  "id": 6,
+  "name": "perimeter",
+  "train_n": 7307,
+  "train_rate": 0.34351
+ },
+ {
+  "id": 7,
+  "name": "square-root",
+  "train_n": 15902,
+  "train_rate": 0.45529
+ },
+ {
+  "id": 8,
+  "name": "isosceles-triangle",
+  "train_n": 2253,
+  "train_rate": 0.33111
+ },
+ {
+  "id": 9,
+  "name": "application: isosceles triangle",
+  "train_n": 1118,
+  "train_rate": 0.3381
+ },
+ {
+  "id": 10,
+  "name": "multiplying-decimals",
+  "train_n": 14298,
+  "train_rate": 0.37418
+ },
+ {
+  "id": 11,
+  "name": "proportion",
+  "train_n": 9750,
+  "train_rate": 0.3881
+ },
+ {
+  "id": 12,
+  "name": "pythagorean-theorem",
+  "train_n": 14470,
+  "train_rate": 0.24202
+ },
+ {
+  "id": 13,
+  "name": "interpreting-linear-equations",
+  "train_n": 13492,
+  "train_rate": 0.33383
+ },
+ {
+  "id": 14,
+  "name": "pattern-finding",
+  "train_n": 29313,
+  "train_rate": 0.40337
+ },
+ {
+  "id": 15,
+  "name": "application: compare points",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 16,
+  "name": "application: multi-column subtraction",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 17,
+  "name": "application: simple multiplication",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 18,
+  "name": "application: compare expressions",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 19,
+  "name": "application: order of operations",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 20,
+  "name": "application: multi-column addition",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 21,
+  "name": "noskill",
+  "train_n": 50702,
+  "train_rate": 0.42848
+ },
+ {
+  "id": 22,
+  "name": "application: read points",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 23,
+  "name": "application: find slope in graph",
+  "train_n": 0,
+  "train_rate": null
+ },
+ {
+  "id": 24,
+  "name": "p-patterns-relations-algebra",
+  "train_n": 2663,
+  "train_rate": 0.36801
+ },
+ {
+  "id": 25,
+  "name": "percent-of",
+  "train_n": 10885,
+  "train_rate": 0.26146
+ },
+ {
+  "id": 26,
+  "name": "venn-diagram",
+  "train_n": 6137,
+  "train_rate": 0.29738
+ },
+ {
+  "id": 27,
+  "name": "equivalent-fractions-decimals-percents",
+  "train_n": 7633,
+  "train_rate": 0.4474
+ },
+ {
+  "id": 28,
+  "name": "of-means-multiply",
+  "train_n": 1136,
+  "train_rate": 0.54754
+ },
+ {
+  "id": 29,
+  "name": "fraction-multiplication",
+  "train_n": 4735,
+  "train_rate": 0.41288
+ },
+ {
+  "id": 30,
+  "name": "supplementary-angles",
+  "train_n": 7162,
+  "train_rate": 0.2678
+ },
+ {
+  "id": 31,
+  "name": "transversals",
+  "train_n": 3509,
+  "train_rate": 0.26019
+ },
+ {
+  "id": 32,
+  "name": "triangle-inequality",
+  "train_n": 1872,
+  "train_rate": 0.45994
+ },
+ {
+  "id": 33,
+  "name": "multiplication",
+  "train_n": 16895,
+  "train_rate": 0.50932
+ },
+ {
+  "id": 34,
+  "name": "equation-solving",
+  "train_n": 22116,
+  "train_rate": 0.27921
+ },
+ {
+  "id": 35,
+  "name": "discount",
+  "train_n": 12085,
+  "train_rate": 0.27778
+ },
+ {
+  "id": 36,
+  "name": "sum-of-interior-angles-triangle",
+  "train_n": 5488,
+  "train_rate": 0.36042
+ },
+ {
+  "id": 37,
+  "name": "inducing-functions",
+  "train_n": 16178,
+  "train_rate": 0.40555
+ },
+ {
+  "id": 38,
+  "name": "subtraction",
+  "train_n": 9761,
+  "train_rate": 0.46225
+ },
+ {
+  "id": 39,
+  "name": "addition",
+  "train_n": 7656,
+  "train_rate": 0.5158
+ },
+ {
+  "id": 40,
+  "name": "division",
+  "train_n": 3921,
+  "train_rate": 0.49375
+ },
+ {
+  "id": 41,
+  "name": "divide-decimals",
+  "train_n": 1269,
+  "train_rate": 0.37116
+ },
+ {
+  "id": 42,
+  "name": "making-sense-of-expressions-and-equations",
+  "train_n": 2838,
+  "train_rate": 0.43798
+ },
+ {
+  "id": 43,
+  "name": "ordering-numbers",
+  "train_n": 2322,
+  "train_rate": 0.59001
+ },
+ {
+  "id": 44,
+  "name": "fraction-division",
+  "train_n": 3675,
+  "train_rate": 0.37497
+ },
+ {
+  "id": 45,
+  "name": "evaluating-functions",
+  "train_n": 11792,
+  "train_rate": 0.29367
+ },
+ {
+  "id": 46,
+  "name": "substitution",
+  "train_n": 12355,
+  "train_rate": 0.33622
+ },
+ {
+  "id": 47,
+  "name": "algebraic-manipulation",
+  "train_n": 9038,
+  "train_rate": 0.2942
+ },
+ {
+  "id": 48,
+  "name": "number-line",
+  "train_n": 3890,
+  "train_rate": 0.42314
+ },
+ {
+  "id": 49,
+  "name": "exponents",
+  "train_n": 2300,
+  "train_rate": 0.48478
+ },
+ {
+  "id": 50,
+  "name": "comparing-fractions",
+  "train_n": 949,
+  "train_rate": 0.51528
+ },
+ {
+  "id": 51,
+  "name": "scientific-notation",
+  "train_n": 6374,
+  "train_rate": 0.41199
+ },
+ {
+  "id": 52,
+  "name": "order-of-operations",
+  "train_n": 7123,
+  "train_rate": 0.4018
+ },
+ {
+  "id": 53,
+  "name": "reciprocal",
+  "train_n": 1820,
+  "train_rate": 0.41758
+ },
+ {
+  "id": 54,
+  "name": "finding-percents",
+  "train_n": 5414,
+  "train_rate": 0.38659
+ },
+ {
+  "id": 55,
+  "name": "subtracting-decimals",
+  "train_n": 1439,
+  "train_rate": 0.44823
+ },
+ {
+  "id": 56,
+  "name": "integers",
+  "train_n": 611,
+  "train_rate": 0.71031
+ },
+ {
+  "id": 57,
+  "name": "n-number-sense-operations",
+  "train_n": 5529,
+  "train_rate": 0.32339
+ },
+ {
+  "id": 58,
+  "name": "probability",
+  "train_n": 46326,
+  "train_rate": 0.36567
+ },
+ {
+  "id": 59,
+  "name": "combinatorics",
+  "train_n": 10085,
+  "train_rate": 0.36173
+ },
+ {
+  "id": 60,
+  "name": "symbolization-articulation",
+  "train_n": 14917,
+  "train_rate": 0.35919
+ },
+ {
+  "id": 61,
+  "name": "mean",
+  "train_n": 9415,
+  "train_rate": 0.35263
+ },
+ {
+  "id": 62,
+  "name": "meaning-of-pi",
+  "train_n": 762,
+  "train_rate": 0.37533
+ },
+ {
+  "id": 63,
+  "name": "interpreting-numberline",
+  "train_n": 7767,
+  "train_rate": 0.38857
+ },
+ {
+  "id": 64,
+  "name": "graph-shape",
+  "train_n": 4468,
+  "train_rate": 0.51567
+ },
+ {
+  "id": 65,
+  "name": "linear-area-volume-conversion",
+  "train_n": 5705,
+  "train_rate": 0.31569
+ },
+ {
+  "id": 66,
+  "name": "inequality-solving",
+  "train_n": 9850,
+  "train_rate": 0.30477
+ },
+ {
+  "id": 67,
+  "name": "fractions",
+  "train_n": 4384,
+  "train_rate": 0.3109
+ },
+ {
+  "id": 68,
+  "name": "percents",
+  "train_n": 3961,
+  "train_rate": 0.44635
+ },
+ {
+  "id": 69,
+  "name": "unit-conversion",
+  "train_n": 9457,
+  "train_rate": 0.35328
+ },
+ {
+  "id": 70,
+  "name": "equation-concept",
+  "train_n": 3523,
+  "train_rate": 0.41215
+ },
+ {
+  "id": 71,
+  "name": "rate",
+  "train_n": 2611,
+  "train_rate": 0.36078
+ },
+ {
+  "id": 72,
+  "name": "median",
+  "train_n": 3253,
+  "train_rate": 0.47249
+ },
+ {
+  "id": 73,
+  "name": "mode",
+  "train_n": 796,
+  "train_rate": 0.43719
+ },
+ {
+  "id": 74,
+  "name": "statistics",
+  "train_n": 337,
+  "train_rate": 0.60831
+ },
+ {
+  "id": 75,
+  "name": "circle-graph",
+  "train_n": 2475,
+  "train_rate": 0.42101
+ },
+ {
+  "id": 76,
+  "name": "congruence",
+  "train_n": 1554,
+  "train_rate": 0.34492
+ },
+ {
+  "id": 77,
+  "name": "least-common-multiple",
+  "train_n": 5866,
+  "train_rate": 0.31299
+ },
+ {
+  "id": 78,
+  "name": "fraction-decimals-percents",
+  "train_n": 1982,
+  "train_rate": 0.52674
+ },
+ {
+  "id": 79,
+  "name": "multiplying-positive-negative-numbers",
+  "train_n": 162,
+  "train_rate": 0.66049
+ },
+ {
+  "id": 80,
+  "name": "inequalities",
+  "train_n": 2128,
+  "train_rate": 0.10949
+ },
+ {
+  "id": 81,
+  "name": "graph interpretation",
+  "train_n": 456,
+  "train_rate": 0.5307
+ },
+ {
+  "id": 82,
+  "name": "algebra symbolization",
+  "train_n": 659,
+  "train_rate": 0.3566
+ },
+ {
+  "id": 83,
+  "name": "surface-area-and-volume",
+  "train_n": 201,
+  "train_rate": 0.50746
+ },
+ {
+  "id": 84,
+  "name": "simple-calculation",
+  "train_n": 405,
+  "train_rate": 0.78765
+ },
+ {
+  "id": 85,
+  "name": "stem-and-leaf-plot",
+  "train_n": 355,
+  "train_rate": 0.39718
+ },
+ {
+  "id": 86,
+  "name": "prime-number",
+  "train_n": 1077,
+  "train_rate": 0.38904
+ },
+ {
+  "id": 87,
+  "name": "rounding",
+  "train_n": 282,
+  "train_rate": 0.46099
+ },
+ {
+  "id": 88,
+  "name": "circumference",
+  "train_n": 197,
+  "train_rate": 0.28426
+ },
+ {
+  "id": 89,
+  "name": "reduce-fraction",
+  "train_n": 132,
+  "train_rate": 0.36364
+ },
+ {
+  "id": 90,
+  "name": "application: finding percentage of a number",
+  "train_n": 4,
+  "train_rate": 0.25
+ },
+ {
+  "id": 91,
+  "name": "area-of-circle",
+  "train_n": 1087,
+  "train_rate": 0.38822
+ },
+ {
+  "id": 92,
+  "name": "m-measurement",
+  "train_n": 311,
+  "train_rate": 0.41801
+ },
+ {
+  "id": 93,
+  "name": "rate-with-distance-and-time",
+  "train_n": 1863,
+  "train_rate": 0.44928
+ },
+ {
+  "id": 94,
+  "name": "area-concept",
+  "train_n": 249,
+  "train_rate": 0.62249
+ },
+ {
+  "id": 95,
+  "name": "divisibility",
+  "train_n": 640,
+  "train_rate": 0.36562
+ },
+ {
+  "id": 96,
+  "name": "properties-of-solids",
+  "train_n": 864,
+  "train_rate": 0.35417
+ },
+ {
+  "id": 97,
+  "name": "adding-decimals",
+  "train_n": 149,
+  "train_rate": 0.79195
+ },
+ {
+  "id": 98,
+  "name": "measurement",
+  "train_n": 1217,
+  "train_rate": 0.23747
+ },
+ {
+  "id": 99,
+  "name": "g-geometry",
+  "train_n": 144,
+  "train_rate": 0.41667
+ },
+ {
+  "id": 100,
+  "name": "similar-triangles",
+  "train_n": 21,
+  "train_rate": 0.61905
+ },
+ {
+  "id": 101,
+  "name": "slope",
+  "train_n": 2,
+  "train_rate": 0.5
+ }
+]

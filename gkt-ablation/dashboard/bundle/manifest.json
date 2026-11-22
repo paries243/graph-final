@@ -1,0 +1,49 @@
+{
+  "dataset": "assist2017",
+  "fold": 0,
+  "data_sha256": "f3a1c4dbbbc51358a9166610c8b4cfbcea7a07d85c15a6320b9eec0e7566fcf3",
+  "models": {
+    "trans": {
+      "artifact": "model-v1-trans-f0:v0",
+      "test/auc": 0.7376189541694332,
+      "test/acc": 0.6993874003611469,
+      "best_epoch": 32
+    },
+    "dkt": {
+      "artifact": "model-v1-dkt-f0:v0",
+      "test/auc": 0.7160976064977844,
+      "test/acc": 0.6854646812963036,
+      "best_epoch": 17
+    },
+    "dense": {
+      "artifact": "model-v1-dense-f0:v0",
+      "test/auc": 0.7319424357687498,
+      "test/acc": 0.6942795907001862,
+      "best_epoch": 22
+    },
+    "perm": {
+      "artifact": "model-v1-perm-f0:v0",
+      "test/auc": 0.7216640325877722,
+      "test/acc": 0.6890536488774632,
+      "best_epoch": 27
+    },
+    "zero": {
+      "artifact": "model-v1-zero-f0:v0",
+      "test/auc": 0.6954768420219791,
+      "test/acc": 0.6767510280310743,
+      "best_epoch": 17
+    },
+    "dropstrong25": {
+      "artifact": "model-v1-dropstrong25-f0:v1",
+      "test/auc": 0.7191531148981094,
+      "test/acc": 0.6877541950980778,
+      "best_epoch": 20
+    },
+    "no_gru": {
+      "artifact": "model-v1-no_gru-f0:v0",
+      "test/auc": 0.7005355420068013,
+      "test/acc": 0.6765597664358401,
+      "best_epoch": 22
+    }
+  }
+}
