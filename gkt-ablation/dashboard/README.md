@@ -18,6 +18,12 @@ python dashboard/export_bundle.py models
 Lệnh này chỉ đọc từ WandB, kiểm tra dữ liệu test của bundle có khớp artifact không, rồi lưu weight fold 0
 của 7 biến thể: `trans`, `dkt`, `dense`, `perm`, `zero`, `dropstrong25`, `no_gru` (khoảng 4,3 MB).
 
+## Demo Bảng III: 5 ca tốt và 5 ca xấu
+
+Trong thanh bên, chọn một mã **T1–T5** hoặc **X1–X5**. Dashboard mở đúng học sinh, đoạn và lượt làm bài của Bảng III (ASSIST2017, `trans`, fold 0). Hai xác suất GKT và DKT đều là xác suất **trước khi biết câu trả lời**; lịch sử khái niệm không tính lượt đang xem.
+
+Ví dụ: ở **T1**, GKT dự báo xác suất đúng 0,008 và học sinh thực sự trả lời sai: **mô hình đoán đúng**. Ở **X1**, xác suất cũng thấp (0,014) nhưng học sinh trả lời đúng: **mô hình đoán sai**. Đây là các ca minh họa được chọn theo sai số của `trans`, không phải bảng xếp hạng học sinh.
+
 ## Cách đọc
 
 - **P** là xác suất mô hình dự đoán học sinh làm đúng một câu của concept đó ở lượt kế tiếp, không phải mức thành thạo.

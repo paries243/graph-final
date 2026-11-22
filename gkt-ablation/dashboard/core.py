@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import csv
 import os
 import sys
 
@@ -76,6 +77,20 @@ class Bundle:
         c = np.concatenate([s[0] for s in segs])
         r = np.concatenate([s[1] for s in segs])
         return {"n": len(c), "correct": float(r.mean()), "concepts": len(np.unique(c)), "segments": len(segs)}
+
+    def report_cases(self) -> list[dict]:
+        """Load optional, zero-based report examples shipped with this bundle."""
+        path = os.path.join(self.root, "report_cases.csv")
+        if not os.path.exists(path):
+            return []
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        for row in rows:
+            for key in ("student_idx", "segment_idx", "step_idx", "prior_correct", "prior_attempts", "target"):
+                row[key] = int(row[key])
+            for key in ("p_gkt", "p_dkt"):
+                row[key] = float(row[key])
+        return rows
 
 
 def load_model(bundle: Bundle, variant: str, fold: int = 0):

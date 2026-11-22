@@ -49,6 +49,10 @@ if not variants:
     st.error("Bundle chưa có weight. Chạy `python dashboard/export_bundle.py models` (cần `WANDB_API_KEY`).")
     st.stop()
 
+report_cases = bundle.report_cases()
+case_by_id = {row["id"]: row for row in report_cases}
+CASE_NONE = "— Không chọn ca báo cáo —"
+
 ss = st.session_state
 
 
@@ -57,11 +61,13 @@ def last_step(student: int, segment: int) -> int:
 
 
 def go_to(step: int, follow_concept: bool = True) -> None:
+    clear_report_case()
     c = bundle.segments(ss.student)[ss.segment][0]
     ss.step = int(np.clip(step, 0, len(c) - 1))
     if follow_concept:
         ss.concept = int(c[ss.step])
     ss.nonce += 1
+
 
 
 if "student" not in ss:
@@ -70,28 +76,55 @@ if "student" not in ss:
     ss.concept = int(bundle.segments(0)[0][0][ss.step])
 
 
+def clear_report_case() -> None:
+    if ss.get("report_case") not in (None, CASE_NONE):
+        ss.report_case = CASE_NONE
+
+
+def on_report_case() -> None:
+    row = case_by_id.get(ss.report_case)
+    if row is None:
+        return
+    ss.student = row["student_idx"]
+    ss.segment = row["segment_idx"]
+    ss.step = row["step_idx"]
+    ss.concept = bundle.names.index(row["concept"])
+    if "trans" in variants:
+        ss.variant = "trans"
+    ss.nonce += 1
+
+
+def on_model() -> None:
+    clear_report_case()
+
+
 def on_student() -> None:
+    clear_report_case()
     ss.segment = 0
     go_to(last_step(ss.student, 0))
 
 
 def on_segment() -> None:
+    clear_report_case()
     go_to(last_step(ss.student, ss.segment))
 
 
 def on_slider(key: str) -> None:
+    clear_report_case()
     go_to(ss[key] - 1)
 
 
 def on_points(key: str, follow_concept: bool = True) -> None:
     points = ss[key].selection.points
     if points:
+        clear_report_case()
         go_to(int(points[0]["customdata"][0]), follow_concept)
 
 
 def on_grid(key: str) -> None:
     points = ss[key].selection.points
     if points:
+        clear_report_case()
         ss.concept = int(points[0]["customdata"][0])
         ss.nonce += 1
 
@@ -99,19 +132,34 @@ def on_grid(key: str) -> None:
 def on_table(key: str) -> None:
     rows = ss[key].selection.rows
     if rows:
+        clear_report_case()
         go_to(int(rows[0]))
 
 
 def on_concept() -> None:
+    clear_report_case()
     ss.concept = ss.concept_select
 
 
 # ------------------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Chọn người học")
+    if report_cases:
+        ss.setdefault("report_case", CASE_NONE)
+
+        def case_label(case_id: str) -> str:
+            if case_id == CASE_NONE:
+                return case_id
+            group = "Mô hình dự đoán đúng" if case_id.startswith("T") else "Mô hình dự đoán sai"
+            return f"{case_id} · {group}"
+
+        st.selectbox("Ca trong báo cáo", [CASE_NONE] + [row["id"] for row in report_cases],
+                     key="report_case", format_func=case_label, on_change=on_report_case)
+        st.caption("T/X là số thứ tự trong báo cáo; chỉ số điều hướng bên dưới là zero-based.")
     ss.setdefault("variant", variants[0])
-    variant = st.selectbox("Mô hình", variants, key="variant", format_func=lambda v: core.VARIANTS[v])
-    model, payload, p_init = get_model(ROOT, variant)
+    variant = st.selectbox("Mô hình", variants, key="variant", format_func=lambda v: core.VARIANTS[v],
+                           on_change=on_model)
+    model, payload, p_init = get_model(bundle.root, variant)
     auc = payload["summary"].get("test/auc")
     if auc is not None:
         st.caption(f"AUC trên toàn tập test (fold {bundle.manifest.get('fold', 0)}): **{auc:.4f}**")
@@ -139,6 +187,20 @@ state = P[step]
 gap = state - bundle.train_rate
 no_data = np.isnan(bundle.train_rate)  # never practised in the training folds: P is not meaningful
 info = bundle.student_summary(student)
+
+selected_case = case_by_id.get(ss.get("report_case"))
+if selected_case is not None:
+    group = "Tốt: mô hình dự đoán đúng" if selected_case["id"].startswith("T") else "Xấu: mô hình dự đoán sai"
+    st.subheader(f"Ca {selected_case['id']} · {group}")
+    st.caption(f"Bảng III: HS {selected_case['student_idx']}, đoạn {selected_case['segment_idx']}, bước {selected_case['step_idx']} "
+               "(đếm từ 0; giao diện đếm từ 1).")
+    case_cols = st.columns(5)
+    case_cols[0].metric("P_GKT trước trả lời", f"{selected_case['p_gkt']:.3f}")
+    case_cols[1].metric("P_DKT trước trả lời", f"{selected_case['p_dkt']:.3f}")
+    case_cols[2].metric("y thực tế", "1 · đúng" if r[step] else "0 · sai")
+    case_cols[3].metric("KC đã làm đúng", f"{selected_case['prior_correct']}/{selected_case['prior_attempts']}")
+    case_cols[4].metric("Concept", bundle.names[c[step]])
+    st.info(f"Minh chứng: {selected_case['evidence']}")
 
 # ------------------------------------------------------------------------- header
 st.title(f"Học sinh {student + 1:03d}")
