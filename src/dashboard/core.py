@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from torch import nn
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gktab.models.gkt import GKT  # noqa: E402
 
 DEFAULT_BUNDLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bundle")

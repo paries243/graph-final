@@ -2,45 +2,43 @@
 
 ## Tổng quan bài toán
 
-Từ chuỗi bài tập một học sinh đã làm và các câu trả lời đúng/sai, nhóm dự đoán **xác suất học sinh trả lời đúng ở lượt tiếp theo**. Trên ASSIST2017, nhóm so sánh GKT với DKT và thay đổi cấu trúc đồ thị để kiểm tra vai trò của quan hệ giữa các khái niệm. Trên ASSIST2009 và ASSIST2017, nhóm dùng GRKT và DKT để theo dõi mức độ nắm vững từng khái niệm theo thời gian.
+Từ lịch sử làm bài, mô hình dự đoán xác suất học sinh trả lời đúng ở lượt tiếp theo. Trên ASSIST2017, nhóm so sánh GKT với DKT và kiểm tra tác động của các thay đổi trên đồ thị. Trên ASSIST2009 và ASSIST2017, nhóm dùng GRKT và DKT để theo dõi trạng thái tri thức theo từng khái niệm.
 
 ## Cách chạy các file
 
-Lấy mã nguồn và tạo môi trường Python (macOS/Linux). Các khối lệnh bên dưới bắt đầu từ thư mục `graph-final/` sau khi kích hoạt môi trường này.
+[`notebook/`](notebook/) chứa các notebook để mở trên Colab hoặc Molab. [`src/`](src/) chứa mã Python, cấu hình, thư viện cần cài, dashboard, checkpoint và kiểm thử. Sau khi clone `https://github.com/paries243/graph-final.git`, chạy các lệnh dưới đây từ thư mục gốc `graph-final/`.
+
+### Lưới GKT/DKT trên ASSIST2017
+
+- **Colab:** mở [run_grid_colab.ipynb](notebook/level1/run_grid_colab.ipynb) từ nhánh `main`, chọn GPU. Điền `WANDB_ENTITY` và `WANDB_PROJECT` mà bạn có quyền ghi. Bật `ENABLE_SETUP` để cài, `ENABLE_CHECKS` để kiểm tra GPU, rồi `ENABLE_RUN` để huấn luyện; `ENABLE_REPORT` để xuất kết quả. Mặc định các cờ đều tắt: **Run all** không tự chạy grid.
+- **Molab:** nhập [run_grid_molab.py](notebook/level1/run_grid_molab.py) dưới dạng notebook marimo, chọn GPU rồi dùng các nút thiết lập và chạy lưới.
+- Cấp `GH_TOKEN` quyền **Contents: read** trên repo riêng và đặt `WANDB_API_KEY` trong Secrets của nền tảng. Dữ liệu gốc là `23c11046-hcmus/gkt-ablation/assist2017-raw:v0`. Hai notebook phải chọn cùng W&B entity, project đích và cấu hình seed nếu chia grid chạy song song. Chạy lần lượt `grid.yaml`, `grid-seed123.yaml`, `grid-seed2026.yaml` trong [`src/configs/`](src/configs/) để tái lập ba seed. Xem [hướng dẫn CLI](src/README.md) nếu không dùng notebook.
+
+**Chỉ phân tích các lượt chạy đã lưu:** không cần GPU. Dùng tài khoản có quyền đọc project W&B `23c11046-hcmus/gkt-ablation`, rồi mở [GKT_grid_analysis.ipynb](notebook/level1/GKT_grid_analysis.ipynb):
 
 ```bash
-git clone https://github.com/paries243/graph-final.git
-cd graph-final
-python -m venv .venv
-. .venv/bin/activate
-```
-
-### 1. Mở dashboard demo
-
-```bash
-python -m pip install -r gkt-ablation/dashboard/requirements.txt
-python -m streamlit run gkt-ablation/dashboard/app.py
-```
-
-Mở địa chỉ Streamlit in ra và chọn **Ca trong báo cáo** → **T1–T5** hoặc **X1–X5**. Dashboard dùng checkpoint và dữ liệu có sẵn, không cần GPU hay tài khoản W&B. Nhấn `Ctrl+C` để dừng.
-
-### 2. Chạy lưới GKT/DKT trên ASSIST2017
-
-Để **huấn luyện**, mở [run_grid_colab.ipynb](gkt-ablation/notebooks/run_grid_colab.ipynb) trong Colab hoặc [run_grid_molab.py](gkt-ablation/notebooks/run_grid_molab.py) trong Molab. Chọn GPU, thêm `WANDB_API_KEY` và `GH_TOKEN` (quyền đọc repo) vào Secrets, chọn raw artifact và chạy các cell. Xem [lệnh chạy lưới theo fold và seed](gkt-ablation/README.md#chạy) nếu dùng CLI. Cấu hình seed 42 nằm ở [grid.yaml](gkt-ablation/configs/grid.yaml); với [seed 123](notebooks/level1/grid-seed123.yaml) và [seed 2026](notebooks/level1/grid-seed2026.yaml), dùng `--variants trans,dkt,zero`.
-
-Để **tính lại chỉ số từ dự đoán đã lưu**, không cần huấn luyện. Dùng tài khoản có quyền đọc W&B `23c11046-hcmus/gkt-ablation`:
-
-```bash
-python -m pip install -e ./gkt-ablation jupyterlab
+python -m pip install -e ./src jupyterlab
 wandb login
-jupyter lab notebooks/level1/GKT_grid_analysis.ipynb
+jupyter lab notebook/level1/GKT_grid_analysis.ipynb
 ```
 
-Chọn kernel của môi trường vừa cài và **Run All**. Notebook ghi các bảng CSV và biểu đồ hiệu chỉnh vào `outputs/level1_grid/`.
+### DKT và GRKT trên ASSIST2009 hoặc ASSIST2017
 
-### 3. Chạy DKT và GRKT trên ASSIST2009 hoặc ASSIST2017
+Mở [DKT.ipynb](notebook/level2/DKT.ipynb) hoặc [GRKT.ipynb](notebook/level2/GRKT.ipynb). Trên Colab, dùng runtime GPU và cài phụ thuộc bằng `%pip install -r /content/graph-final/src/requirements-level2.txt` sau khi clone repo vào `/content/graph-final`. Trên Molab, cài cùng các gói trong [requirements-level2.txt](src/requirements-level2.txt) vào môi trường notebook. Nếu trình quản lý gói yêu cầu khởi động lại kernel, khởi động lại trước khi chạy các cell. Khi chạy tại máy:
 
-Dùng [DKT.ipynb](notebooks/level2/DKT.ipynb) và [GRKT.ipynb](notebooks/level2/GRKT.ipynb). Có thể mở bản sao trực tiếp trên Molab: [DKT](https://molab.marimo.io/notebooks/nb_R3Nw9UQyiZg7sKDb5cdK9z), [GRKT](https://molab.marimo.io/notebooks/nb_3Mgfm6FTzGBHc5PKLpPRiz), [phân tích quỹ đạo GRKT](https://molab.marimo.io/notebooks/nb_iuNoF3eEg7U4hWkM14Awz4). Các thư viện cần dùng nằm trong [notebooks/requirements.txt](notebooks/requirements.txt).
+```bash
+python -m pip install -r src/requirements-level2.txt jupyterlab
+jupyter lab notebook/level2/
+```
 
-- **Huấn luyện mới:** chọn GPU; đặt `dkt_dataset` hoặc `grkt_dataset` thành `assist2009` hay `assist2017`. Bật các cờ `run_data_pipeline`, `run_training`, `run_evaluation`, `run_analysis` với tiền tố `dkt_` hoặc `grkt_`. Chạy DKT trước, rồi GRKT. Giữ `kt_wandb_submit=False` và `grkt_wandb_run_backup=False` nếu không muốn ghi lên W&B.
-- **Chỉ đánh giá từ checkpoint:** thêm `WANDB_API_KEY` có quyền đọc project `kt-level2` vào Secrets. Tắt các cờ chạy, chọn `kt_wandb_action="Load"`, đặt `kt_wandb_dataset` trùng bộ dữ liệu đang chọn và `kt_wandb_version` là `v0` cho DKT hoặc `v2` cho GRKT. Bật `kt_wandb_submit` một lần để tải, rồi tắt lại. Bật data pipeline, evaluation và analysis; giữ training tắt.
+- **Huấn luyện mới:** chọn `assist2009` hoặc `assist2017` tại `dkt_dataset` / `grkt_dataset`. Bật các cờ có tiền tố tương ứng: `run_data_pipeline`, `run_training`, `run_evaluation`, `run_analysis`. Chạy DKT trước GRKT nếu cần đối chiếu hai mô hình. Dùng cùng `KT_WORKSPACE` nếu hai notebook chạy trên cùng máy; giữa hai phiên cloud riêng, dùng bundle W&B để chuyển kết quả.
+- **Đánh giá từ checkpoint:** đặt `WANDB_API_KEY` trong Secrets, chọn `Load` và bundle đúng bộ dữ liệu: DKT `v0`, GRKT `v2` trong project `kt-level2`. Khi các cờ thực nghiệm còn tắt, chạy `kt_wandb_submit = True` một lần để tải bundle rồi tắt lại. Sau đó bật data pipeline, evaluation và analysis; giữ training tắt. Phần đối chiếu của GRKT cũng cần quyền đọc bundle DKT `v0` cùng bộ dữ liệu. Không dùng `Save` vào project gốc.
+
+### Dashboard demo — không cần GPU hoặc W&B
+
+```bash
+python -m pip install -r src/dashboard/requirements.txt
+python -m streamlit run src/dashboard/app.py
+```
+
+Mở địa chỉ Streamlit in ra. Trong **Ca trong báo cáo**, chọn **T1–T5** hoặc **X1–X5** để xem đúng lượt làm bài, lịch sử và xác suất trước khi học sinh trả lời. Nhấn `Ctrl+C` để dừng.

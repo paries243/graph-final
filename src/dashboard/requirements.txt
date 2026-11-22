@@ -2,6 +2,6 @@ streamlit>=1.50
 plotly>=5.24
 torch>=2.1
 numpy
-pandas
+pandas<3
 # only for `export_bundle.py models`
 wandb>=0.17

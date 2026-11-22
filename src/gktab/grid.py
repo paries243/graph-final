@@ -50,7 +50,8 @@ class Job:
 def find_grid_file(path: str | None = None) -> str:
     cands = [path] if path else []
     cands += [os.path.join(os.getcwd(), "configs", "grid.yaml"),
-              os.path.join(os.path.dirname(__file__), "..", "..", "configs", "grid.yaml")]
+              os.path.join(os.path.dirname(__file__), "..", "configs", "grid.yaml"),
+              os.path.join(os.environ.get("VIRTUAL_ENV", sys.prefix), "configs", "grid.yaml")]
     for c in cands:
         if c and os.path.exists(c):
             return os.path.abspath(c)

@@ -10,7 +10,7 @@ requires-python = ">=3.9"
 dependencies = [
     "torch>=2.1",
     "numpy",
-    "pandas",
+    "pandas<3",
     "scikit-learn",
     "pyarrow",
     "pyyaml",
@@ -28,10 +28,13 @@ dependencies = [
 test = ["pytest"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
-
+include = ["gktab", "gktab.*"]
+where = ["."]
 [tool.setuptools.package-data]
 gktab = ["*.yaml"]
+
+[tool.setuptools.data-files]
+"configs" = ["configs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
