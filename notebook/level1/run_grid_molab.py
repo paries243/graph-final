@@ -20,9 +20,9 @@ def _(mo):
     mo.md(r"""
     # GKT ablation — Molab runner (shard `molab`)
 
-    This runner uses `src/` from `paries243/graph-final@main`. Set `WANDB_API_KEY` and
-    read-only `GH_TOKEN` in Molab Secrets/environment or a local `.env`; password fields
-    are only fallbacks. Press the buttons in order. No training/upload happens during setup.
+    This runner uses `src/` from `paries243/graph-final@main`. Set `WANDB_API_KEY`
+    and read-only `GH_TOKEN` in Molab Secrets/environment or a local `.env`.
+    Press the buttons in order. No training/upload happens during setup.
 
     Defaults preserve the original grid (batch 128, no checkpointing, 3 workers), but
     `torch.compile` is off until compatibility is confirmed on the selected GPU.
@@ -80,14 +80,16 @@ def _(entity, grid, os, pathlib, project, raw, subprocess, tempfile):
         if not value: raise RuntimeError(f"Missing {name}; set Molab Secret/environment.")
         return value
 
-    def run_env():
-        env = dict(os.environ, WANDB_API_KEY=secret("WANDB_API_KEY"), GKTAB_CACHE=CACHE, GKTAB_RAW_ARTIFACT=raw.value, PYTHONUNBUFFERED="1")
+    def run_env(use_wandb=False):
+        env = dict(os.environ, GKTAB_CACHE=CACHE, GKTAB_RAW_ARTIFACT=raw.value, PYTHONUNBUFFERED="1")
+        if use_wandb:
+            env["WANDB_API_KEY"] = secret("WANDB_API_KEY")
         if entity.value: env["WANDB_ENTITY"] = entity.value
         if project.value: env["WANDB_PROJECT"] = project.value
         return env
 
-    def stream(cmd, cwd=None, check=True):
-        proc = subprocess.Popen(cmd, cwd=cwd, env=run_env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    def stream(cmd, cwd=None, check=True, use_wandb=False):
+        proc = subprocess.Popen(cmd, cwd=cwd, env=run_env(use_wandb), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         for line in proc.stdout:
             print(line, end="", flush=True)
         rc = proc.wait()
@@ -127,6 +129,20 @@ def _(mo):
     setup_btn
     return (setup_btn,)
 
+@app.cell
+def _(mo, subprocess):
+    gpu_btn = mo.ui.run_button(label="GPU check (nvidia-smi)")
+    gpu_btn
+    return (gpu_btn,)
+
+@app.cell
+def _(gpu_btn, mo, subprocess):
+    mo.stop(not gpu_btn.value, mo.md("Optional: check the selected GPU before cloning or installing."))
+    result = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"nvidia-smi failed with exit code {result.returncode}: {result.stderr.strip()}")
+    print(result.stdout, end="")
+
 
 @app.cell
 def _(PKG_DIR, REPO_DIR, branch, git, mo, repo, setup_btn, stream, os):
@@ -144,7 +160,6 @@ def _(PKG_DIR, REPO_DIR, branch, git, mo, repo, setup_btn, stream, os):
         if git("-C", REPO_DIR, "branch", "--show-current").strip() != branch.value: raise RuntimeError("checkout is not on requested branch")
     print(git("-C", REPO_DIR, "log", "-1", "--format=%h %s").strip())
     stream([__import__("sys").executable, "-m", "pip", "install", "-q", "-e", f"{PKG_DIR}[test]"])
-    stream(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"])
     installed = True
     mo.md("Install **OK**")
     return installed,
@@ -178,7 +193,7 @@ def _(PKG_DIR, grad_ckpt, grid, installed, mem_fraction, mo, run_btn, steal, str
     cmd = [__import__("sys").executable, "-m", "gktab", "run", "--grid", grid.value, *wb_args(True), "--shard", "molab", "--platform", "molab", "--tiers", tiers.value, "--workers", str(int(workers.value)), "--grad-ckpt", grad_ckpt.value, "--mem-fraction", str(mem_fraction.value)]
     if steal.value: cmd.append("--steal")
     if use_compile.value: cmd.append("--compile")
-    stream(cmd, cwd=PKG_DIR)
+    stream(cmd, cwd=PKG_DIR, use_wandb=True)
     return
 
 
@@ -192,8 +207,8 @@ def _(mo):
 @app.cell
 def _(CACHE, PKG_DIR, grid, installed, mo, os, report_btn, stream, wb_args):
     mo.stop(not (report_btn.value and installed), mo.md("Press **4 · Status + report**."))
-    stream([__import__("sys").executable, "-m", "gktab", "status", "--grid", grid.value, *wb_args(True)], cwd=PKG_DIR)
-    stream([__import__("sys").executable, "-m", "gktab", "report", "--grid", grid.value, *wb_args(True), "--out", os.path.join(CACHE, "report.csv")], cwd=PKG_DIR)
+    stream([__import__("sys").executable, "-m", "gktab", "status", "--grid", grid.value, *wb_args(True)], cwd=PKG_DIR, use_wandb=True)
+    stream([__import__("sys").executable, "-m", "gktab", "report", "--grid", grid.value, *wb_args(True), "--out", os.path.join(CACHE, "report.csv")], cwd=PKG_DIR, use_wandb=True)
     return
 
 

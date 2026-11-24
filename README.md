@@ -6,15 +6,15 @@ Từ lịch sử làm bài, mô hình dự đoán xác suất học sinh trả l
 
 ## Cách chạy các file
 
-[`notebook/`](notebook/) chứa các notebook để mở trên Colab hoặc Molab. [`src/`](src/) chứa mã Python, cấu hình, thư viện cần cài, dashboard, checkpoint và kiểm thử. Sau khi clone `https://github.com/paries243/graph-final.git`, chạy các lệnh dưới đây từ thư mục gốc `graph-final/`.
+Trên [Molab](https://molab.marimo.io/notebooks), chọn **Import notebook → Upload File** và tải file **`.py`** từ [`notebook/`](notebook/). Trên **Colab/Jupyter**, mở bản **`.ipynb`** tương ứng. [`src/`](src/) chứa mã Python, cấu hình, dashboard, checkpoint và kiểm thử. Các lệnh bên dưới chạy từ thư mục gốc của repo.
 
 ### Lưới GKT/DKT trên ASSIST2017
 
 - **Colab:** mở [run_grid_colab.ipynb](notebook/level1/run_grid_colab.ipynb) từ nhánh `main`, chọn GPU. Điền `WANDB_ENTITY` và `WANDB_PROJECT` mà bạn có quyền ghi. Bật `ENABLE_SETUP` để cài, `ENABLE_CHECKS` để kiểm tra GPU, rồi `ENABLE_RUN` để huấn luyện; `ENABLE_REPORT` để xuất kết quả. Mặc định các cờ đều tắt: **Run all** không tự chạy grid.
-- **Molab:** nhập [run_grid_molab.py](notebook/level1/run_grid_molab.py) dưới dạng notebook marimo, chọn GPU rồi dùng các nút thiết lập và chạy lưới.
+- **Molab:** nhập [run_grid_molab.py](notebook/level1/run_grid_molab.py), chọn GPU rồi nhấn **GPU check (nvidia-smi)**. Bước này không cần Secrets. Chỉ bấm **Clone/update repo + install** khi đã cấp quyền đọc repo; nút chạy grid sẽ bắt đầu huấn luyện.
 - Cấp `GH_TOKEN` quyền **Contents: read** trên repo riêng và đặt `WANDB_API_KEY` trong Secrets của nền tảng. Dữ liệu gốc là `23c11046-hcmus/gkt-ablation/assist2017-raw:v0`. Hai notebook phải chọn cùng W&B entity, project đích và cấu hình seed nếu chia grid chạy song song. Chạy lần lượt `grid.yaml`, `grid-seed123.yaml`, `grid-seed2026.yaml` trong [`src/configs/`](src/configs/) để tái lập ba seed. Xem [hướng dẫn CLI](src/README.md) nếu không dùng notebook.
 
-**Chỉ phân tích các lượt chạy đã lưu:** không cần GPU. Dùng tài khoản có quyền đọc project W&B `23c11046-hcmus/gkt-ablation`, rồi mở [GKT_grid_analysis.ipynb](notebook/level1/GKT_grid_analysis.ipynb):
+**Chỉ phân tích các lượt chạy đã lưu:** không cần GPU. Molab: nhập [GKT_grid_analysis.py](notebook/level1/GKT_grid_analysis.py); nếu chưa có cache, thêm `WANDB_API_KEY` có quyền đọc `23c11046-hcmus/gkt-ablation`, bật **Cho phép tải artifacts từ W&B** rồi nhấn **Chạy phân tích**. Colab/Jupyter: mở [GKT_grid_analysis.ipynb](notebook/level1/GKT_grid_analysis.ipynb). Để chạy tại máy:
 
 ```bash
 python -m pip install -e ./src jupyterlab
@@ -24,7 +24,9 @@ jupyter lab notebook/level1/GKT_grid_analysis.ipynb
 
 ### DKT và GRKT trên ASSIST2009 hoặc ASSIST2017
 
-Mở [DKT.ipynb](notebook/level2/DKT.ipynb) hoặc [GRKT.ipynb](notebook/level2/GRKT.ipynb). Trên Colab, dùng runtime GPU và cài phụ thuộc bằng `%pip install -r /content/graph-final/src/requirements-level2.txt` sau khi clone repo vào `/content/graph-final`. Trên Molab, cài cùng các gói trong [requirements-level2.txt](src/requirements-level2.txt) vào môi trường notebook. Nếu trình quản lý gói yêu cầu khởi động lại kernel, khởi động lại trước khi chạy các cell. Khi chạy tại máy:
+- **Molab:** nhập [DKT.py](notebook/level2/DKT.py) hoặc [GRKT.py](notebook/level2/GRKT.py). Giữ các cờ thực nghiệm tắt khi mở lần đầu; chọn GPU trước khi huấn luyện.
+- **Colab:** mở [DKT.ipynb](notebook/level2/DKT.ipynb) hoặc [GRKT.ipynb](notebook/level2/GRKT.ipynb). Sau khi clone repo vào `/content/graph-final`, cài phụ thuộc bằng `%pip install -r /content/graph-final/src/requirements-level2.txt`. Nếu được yêu cầu, khởi động lại kernel trước khi chạy các cell.
+- **Jupyter tại máy:**
 
 ```bash
 python -m pip install -r src/requirements-level2.txt jupyterlab
