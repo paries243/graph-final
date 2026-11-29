@@ -136,11 +136,17 @@ def _(
             )
         except (PackageNotFoundError, TypeError, json.JSONDecodeError):
             return False
+    dkt_workspace_base = Path(_os.environ.get("KT_WORKSPACE", "")).expanduser() if _os.environ.get("KT_WORKSPACE") else (
+        Path("/content") if Path("/content").is_dir() and not Path("/marimo").is_dir()
+        else Path("/marimo") if Path("/marimo").is_dir()
+        else Path.home() / "kt-workspace"
+    )
+
 
     _dkt_use_checkout = not _dkt_pykt_is_pinned()
-    _dkt_workspace = Path(_os.environ.get("KT_WORKSPACE", "/marimo")).expanduser()
+    _dkt_workspace = dkt_workspace_base
+
     _dkt_checkout = _dkt_workspace / f"pykt-toolkit-{DKT_PYKT_REVISION[:12]}"
-    _dkt_use_checkout = not _dkt_pykt_is_pinned()
     if _dkt_use_checkout:
         _dkt_workspace.mkdir(parents=True, exist_ok=True)
         _dkt_valid_checkout = False
@@ -245,11 +251,6 @@ def _(
         "seeds": [42, 123, 2026],
     }
 
-    dkt_workspace_base = Path(_os.environ.get("KT_WORKSPACE", "")).expanduser() if _os.environ.get("KT_WORKSPACE") else (
-        Path("/content") if Path("/content").is_dir() and not Path("/marimo").is_dir()
-        else Path("/marimo") if Path("/marimo").is_dir()
-        else Path.home() / "kt-workspace"
-    )
     dkt_root = dkt_workspace_base / f"kt_pykt_dkt/{dkt_cfg['dataset']}"
     dkt_data_dir = dkt_root / "data"
     dkt_output_dir = dkt_root / "outputs"

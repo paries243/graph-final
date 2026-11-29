@@ -3,16 +3,17 @@
 Chọn một học sinh trong tập test ASSISTments 2017 để xem lịch sử làm bài, xác suất dự đoán và trạng thái
 tri thức ước lượng tại từng bước. Chạy offline, không cần tài khoản WandB.
 
+Chạy từ thư mục gốc `graph-final/`, trong môi trường Python đã kích hoạt:
+
 ```bash
-pip install -r dashboard/requirements.txt
-streamlit run dashboard/app.py
+python -m pip install -r src/dashboard/requirements.txt
+python -m streamlit run src/dashboard/app.py
 ```
 
-Nếu `dashboard/bundle/models/` còn trống, người có quyền truy cập project WandB chạy một lần:
+Nếu `src/dashboard/bundle/models/` trống, đặt `WANDB_API_KEY` trong môi trường của tài khoản có quyền đọc project W&B rồi chạy từ cùng thư mục:
 
 ```bash
-export WANDB_API_KEY=...
-python dashboard/export_bundle.py models
+python src/dashboard/export_bundle.py models
 ```
 
 Lệnh này chỉ đọc từ WandB, kiểm tra dữ liệu test của bundle có khớp artifact không, rồi lưu weight fold 0

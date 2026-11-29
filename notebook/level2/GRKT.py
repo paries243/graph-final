@@ -117,8 +117,8 @@ def _():
 
     grkt_platform = detect_grkt_platform()
     grkt_default_workspace = (
-        Path("/content") if grkt_platform == "colab"
-        else Path("/marimo") if grkt_platform == "molab"
+        Path("/content") if Path("/content").is_dir() and not Path("/marimo").is_dir()
+        else Path("/marimo") if Path("/marimo").is_dir()
         else Path.home() / "kt-workspace"
     )
     grkt_workspace = Path(os.environ.get("KT_WORKSPACE", grkt_default_workspace)).expanduser()
@@ -141,7 +141,7 @@ def _():
         except (importlib.metadata.PackageNotFoundError, TypeError, json.JSONDecodeError):
             return False
 
-    _grkt_workspace = Path(os.environ.get("KT_WORKSPACE", "/marimo")).expanduser()
+    _grkt_workspace = grkt_workspace
     _grkt_checkout = _grkt_workspace / f"pykt-toolkit-{PYKT_UPSTREAM_REVISION[:12]}"
     _grkt_use_checkout = not _grkt_pykt_is_pinned()
     if _grkt_use_checkout:

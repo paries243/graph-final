@@ -48,7 +48,7 @@ Ghi chú:
 
 ## Chạy
 
-**Colab** (`../notebook/level1/run_grid_colab.ipynb`) và **molab** (`../notebook/level1/run_grid_molab.py`):
+Mở notebook [Colab](../notebook/level1/run_grid_colab.ipynb) hoặc [Molab](../notebook/level1/run_grid_molab.py):
 1. Đặt secret `WANDB_API_KEY` và `GH_TOKEN` (fine-grained, quyền *Contents: read-only* trên repo này).
 2. Chọn cùng W&B entity và **project có quyền ghi** trên hai nền tảng. Giữ `RAW_ARTIFACT=23c11046-hcmus/gkt-ablation/assist2017-raw:v0` để đọc dữ liệu nguồn.
 3. Chạy `TIERS = 0` trước, xem `report`, rồi chạy `1,2,3`.
@@ -57,17 +57,17 @@ Chạy lại cell bất kỳ lúc nào cũng được: job đã xong sẽ bị b
 từ đầu sau khi W&B đánh dấu run là *crashed* (vài phút). Với `--steal`, nền tảng nào xong phần của
 mình trước sẽ nhận phần còn lại của bên kia.
 
-CLI (chạy từ thư mục `src/`, trên máy có GPU; đặt `WANDB_ENTITY` và `WANDB_PROJECT` của bạn trước):
+CLI: từ thư mục gốc `graph-final/`, kích hoạt môi trường Python trên máy có GPU rồi đặt `WANDB_ENTITY` và `WANDB_PROJECT` của bạn. Ví dụ dưới đây dùng cấu hình seed mặc định; thay `src/configs/grid.yaml` bằng file seed khác nếu cần.
 
 ```bash
-pip install -e ".[test]"
+python -m pip install -e "./src[test]"
 export GKTAB_RAW_ARTIFACT=23c11046-hcmus/gkt-ablation/assist2017-raw:v0
-python -m gktab prepare --project "${WANDB_PROJECT:?chưa đặt project đích}"
+python -m gktab prepare --grid src/configs/grid.yaml --project "${WANDB_PROJECT:?chưa đặt project đích}"
 python -m gktab bench --batch-sizes 16,64,128 --ckpt off,on
-python -m gktab run --project "$WANDB_PROJECT" --shard molab --tiers 1,2,3 --workers 3 --steal
-python -m gktab status --project "$WANDB_PROJECT"
-python -m gktab report --project "$WANDB_PROJECT" --bootstrap 1000 --out report.csv
-pytest -q
+python -m gktab run --grid src/configs/grid.yaml --project "$WANDB_PROJECT" --shard molab --tiers 1,2,3 --workers 3 --steal
+python -m gktab status --grid src/configs/grid.yaml --project "$WANDB_PROJECT"
+python -m gktab report --grid src/configs/grid.yaml --project "$WANDB_PROJECT" --bootstrap 1000 --out report.csv
+python -m pytest -q src/tests
 ```
 
 ## Cấu trúc W&B
