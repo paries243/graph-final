@@ -1,6 +1,8 @@
 """Worker scheduling with W&B mocked out."""
 import argparse
 
+import pytest
+
 from gktab import grid, wandb_io
 
 
@@ -10,6 +12,13 @@ def _args(tmp_path, **kw):
              max_wait_min=0, platform="test", device="cpu", compile=False, worker_id=0)
     a.update(kw)
     return argparse.Namespace(**a)
+
+def test_missing_explicit_grid_does_not_fall_back_to_default(tmp_path):
+    missing = tmp_path / "missing-grid.yaml"
+
+    with pytest.raises(FileNotFoundError) as exc_info:
+        grid.find_grid_file(str(missing))
+    assert exc_info.value.filename == str(missing)
 
 
 def _mock(monkeypatch, state, fail=()):

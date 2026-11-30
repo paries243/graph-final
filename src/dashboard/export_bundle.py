@@ -1,7 +1,7 @@
 """Build the offline dashboard bundle.
 
-  python dashboard/export_bundle.py data --data-dir <folder with pykt's *_sequences.csv>
-  python dashboard/export_bundle.py models [--entity ENTITY] [--project gkt-ablation]
+  python src/dashboard/export_bundle.py data --data-dir <folder with pykt's *_sequences.csv>
+  python src/dashboard/export_bundle.py models [--entity ENTITY] [--project gkt-ablation]
 
 ``models`` only reads from W&B: it creates no run and uploads nothing.
 """

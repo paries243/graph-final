@@ -1,4 +1,4 @@
-"""Learner dashboard: streamlit run dashboard/app.py"""
+"""Learner dashboard: python -m streamlit run src/dashboard/app.py"""
 from __future__ import annotations
 
 import os
@@ -40,13 +40,14 @@ def get_trace(root: str, variant: str, student: int) -> list[np.ndarray]:
 
 
 ROOT = os.environ.get("GKT_BUNDLE", core.DEFAULT_BUNDLE)
+OUT_ARG = ' --out "$GKT_BUNDLE"' if os.environ.get("GKT_BUNDLE") else ""
 if not os.path.exists(os.path.join(ROOT, "test.npz")):
-    st.error("Chưa có dữ liệu bundle. Chạy `python dashboard/export_bundle.py data --data-dir <thư mục dữ liệu>`.")
+    st.error(f"Chưa có dữ liệu bundle. Chạy `python src/dashboard/export_bundle.py data --data-dir <thư mục dữ liệu>{OUT_ARG}`.")
     st.stop()
 bundle = get_bundle(ROOT)
 variants = bundle.available_variants()
 if not variants:
-    st.error("Bundle chưa có weight. Chạy `python dashboard/export_bundle.py models` (cần `WANDB_API_KEY`).")
+    st.error(f"Bundle chưa có weight. Chạy `python src/dashboard/export_bundle.py models{OUT_ARG}` (cần `WANDB_API_KEY`).")
     st.stop()
 
 report_cases = bundle.report_cases()

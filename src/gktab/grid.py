@@ -15,6 +15,7 @@ from scratch (only best weights are stored, by design).
 from __future__ import annotations
 
 import copy
+import errno
 import fcntl
 import json
 import os
@@ -48,12 +49,16 @@ class Job:
 
 
 def find_grid_file(path: str | None = None) -> str:
-    cands = [path] if path else []
-    cands += [os.path.join(os.getcwd(), "configs", "grid.yaml"),
-              os.path.join(os.path.dirname(__file__), "..", "configs", "grid.yaml"),
-              os.path.join(os.environ.get("VIRTUAL_ENV", sys.prefix), "configs", "grid.yaml")]
+    if path is not None:
+        if os.path.isfile(path):
+            return os.path.abspath(path)
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
+
+    cands = [os.path.join(os.getcwd(), "configs", "grid.yaml"),
+             os.path.join(os.path.dirname(__file__), "..", "configs", "grid.yaml"),
+             os.path.join(os.environ.get("VIRTUAL_ENV", sys.prefix), "configs", "grid.yaml")]
     for c in cands:
-        if c and os.path.exists(c):
+        if os.path.isfile(c):
             return os.path.abspath(c)
     raise FileNotFoundError("configs/grid.yaml not found; pass --grid")
 

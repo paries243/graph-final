@@ -19,6 +19,8 @@ python src/dashboard/export_bundle.py models
 Lệnh này chỉ đọc từ WandB, kiểm tra dữ liệu test của bundle có khớp artifact không, rồi lưu weight fold 0
 của 7 biến thể: `trans`, `dkt`, `dense`, `perm`, `zero`, `dropstrong25`, `no_gru` (khoảng 4,3 MB).
 
+Nếu đã đặt `GKT_BUNDLE` để dashboard đọc dữ liệu ở nơi khác, thêm `--out "$GKT_BUNDLE"` vào lệnh xuất dữ liệu hoặc checkpoint. Nên đặt biến này thành đường dẫn tuyệt đối để có thể khởi chạy từ thư mục khác.
+
 ## Demo Bảng III: 5 ca tốt và 5 ca xấu
 
 Trong thanh bên, chọn một mã **T1–T5** hoặc **X1–X5**. Dashboard mở đúng học sinh, đoạn và lượt làm bài của Bảng III (ASSIST2017, `trans`, fold 0). Hai xác suất GKT và DKT đều là xác suất **trước khi biết câu trả lời**; lịch sử khái niệm không tính lượt đang xem.
